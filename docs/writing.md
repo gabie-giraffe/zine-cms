@@ -124,3 +124,17 @@ import Collage from '../../../src/components/Collage.astro';
 ```
 
 Relative import paths are resolved from `.zine/content/entries/`, which is three levels below the zine folder.
+
+## Helper scripts
+
+Run these from the zine folder. Both use `sharp`, which Astro installs, so run `npm install` first.
+
+```bash
+# Re-save a photo without its metadata (GPS location, camera), upright, at most 2000px wide
+node core/scripts/clean-image.mjs ~/Pictures/IMG_1234.jpg "content/Attachments/2026/12/kiln.jpg"
+
+# Render an SVG (e.g. a drawn cover) to PNG, 1200px wide by default
+node core/scripts/svg-to-png.mjs "content/Attachments/2026/12/cover.svg" "content/Attachments/2026/12/cover.png"
+```
+
+A good `cover` image is 1200 × 630 (1.91 : 1): that's what social sites show in link previews.
