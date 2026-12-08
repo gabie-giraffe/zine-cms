@@ -1,0 +1,56 @@
+---
+// Search form, tag list, and every entry grouped by year. Also the no-JavaScript fallback.
+import { allTags, formatDate, type Entry } from '../lib/entries';
+interface Props {
+  entries: Entry[];
+  base: string;
+  lang?: string;
+}
+const { entries, base, lang = 'en' } = Astro.props;
+const byYear = new Map<number, Entry[]>();
+for (const e of entries) {
+  const y = e.data.created.getUTCFullYear();
+  byYear.set(y, [...(byYear.get(y) ?? []), e]);
+}
+const tags = allTags(entries);
+---
+
+<div class="archive">
+  <form class="archive-search" action={base} method="get">
+    <label>Search <input type="search" name="q" placeholder="words…" /></label>
+    <label>From <input type="date" name="from" /></label>
+    <label>To <input type="date" name="to" /></label>
+    <button type="submit">Filter timeline</button>
+  </form>
+
+  {
+    tags.length > 0 && (
+      <section class="archive-tags">
+        <h2>Topics</h2>
+        <p>
+          {tags.map(([t, n]) => (
+            <a href={`${base}?tags=${encodeURIComponent(t)}`}>
+              #{t} <small>{n}</small>
+            </a>
+          ))}
+        </p>
+      </section>
+    )
+  }
+
+  {
+    [...byYear.entries()].map(([year, list]) => (
+      <section class="archive-year">
+        <h2>{year}</h2>
+        <ul>
+          {list.map((e) => (
+            <li>
+              <time>{formatDate(e.data.created, lang)}</time>
+              <a href={`/entry/${e.id}/`}>{e.data.title}</a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))
+  }
+</div>

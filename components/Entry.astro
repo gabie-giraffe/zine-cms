@@ -1,0 +1,48 @@
+---
+// One timeline entry. The entry's `layout` picks its visual world (styles/layouts.css);
+// its optional `theme` overrides colours and font for that entry only.
+import { render } from 'astro:content';
+import { formatDate, isoDay, type Entry } from '../lib/entries';
+
+interface Props {
+  entry: Entry;
+  timelineBase?: string;
+  lang?: string;
+  headingLevel?: 1 | 2;
+}
+
+const { entry, timelineBase = '/', lang = 'en', headingLevel = 2 } = Astro.props;
+const { Content } = await render(entry);
+const d = entry.data;
+const vars = [
+  d.theme?.background && `--e-bg:${d.theme.background}`,
+  d.theme?.text && `--e-fg:${d.theme.text}`,
+  d.theme?.accent && `--e-accent:${d.theme.accent}`,
+  d.theme?.font && `--e-font:${d.theme.font}`,
+]
+  .filter(Boolean)
+  .join(';');
+const H = `h${headingLevel}`;
+---
+
+<article id={entry.id} class={`entry layout-${d.layout}`} style={vars || undefined} data-slug={entry.id}>
+  <div class="entry-inner">
+    <header class="entry-head">
+      <time datetime={isoDay(d.created)}>{formatDate(d.created, lang)}</time>
+      <H class="entry-title"><a href={`/entry/${entry.id}/`}>{d.title}</a></H>
+      {d.draft && <span class="entry-draft">draft</span>}
+    </header>
+    <div class="entry-body">
+      <Content />
+    </div>
+    {
+      d.tags.length > 0 && (
+        <footer class="entry-tags">
+          {d.tags.map((t) => (
+            <a href={`${timelineBase}?tags=${encodeURIComponent(t)}`}>#{t}</a>
+          ))}
+        </footer>
+      )
+    }
+  </div>
+</article>

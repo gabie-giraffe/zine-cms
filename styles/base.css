@@ -1,0 +1,406 @@
+/* Shell: header, footer, pages. Deliberately quiet so entries can be loud.
+   Each site sets the --shell-* variables in its own src/styles/site.css. */
+
+:root {
+  --shell-bg: #fbfaf7;
+  --shell-fg: #1d1b19;
+  --shell-muted: #6f6a63;
+  --shell-accent: #d6336c;
+  --shell-line: #1d1b1922;
+  --shell-font: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --shell-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  --shell-display: var(--shell-mono);
+  --measure: 40rem;
+  --gutter: clamp(1rem, 4vw, 2.5rem);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: 1rem;
+}
+html.gated body {
+  overflow: hidden;
+}
+body {
+  margin: 0;
+  background: var(--shell-bg);
+  color: var(--shell-fg);
+  font: 1.0625rem/1.65 var(--shell-font);
+}
+img,
+video,
+iframe {
+  max-width: 100%;
+}
+img,
+video {
+  height: auto;
+  display: block;
+}
+a {
+  color: inherit;
+}
+:focus-visible {
+  outline: 3px solid var(--shell-accent);
+  outline-offset: 2px;
+}
+
+.skip {
+  position: absolute;
+  left: -999px;
+}
+.skip:focus {
+  left: 1rem;
+  top: 1rem;
+  background: var(--shell-bg);
+  padding: 0.5rem 1rem;
+  z-index: 10;
+}
+
+/* Header */
+.shell-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 1rem var(--gutter);
+  border-bottom: 1px solid var(--shell-line);
+  font-family: var(--shell-mono);
+  font-size: 0.875rem;
+}
+.shell-logo {
+  font-family: var(--shell-display);
+  font-weight: 700;
+  font-size: 1.1rem;
+  text-decoration: none;
+  letter-spacing: -0.01em;
+}
+.shell-header nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+}
+.shell-header nav a {
+  text-decoration: none;
+  color: var(--shell-muted);
+}
+.shell-header nav a:hover,
+.shell-header nav a[aria-current='page'] {
+  color: var(--shell-fg);
+  text-decoration: underline;
+  text-decoration-color: var(--shell-accent);
+  text-underline-offset: 4px;
+}
+.shell-back {
+  display: inline-block;
+  margin: 1rem var(--gutter);
+  font-family: var(--shell-mono);
+  font-size: 0.8rem;
+  color: var(--shell-muted);
+  text-decoration: none;
+}
+
+/* Footer */
+.shell-footer {
+  margin-top: 4rem;
+  padding: 2rem var(--gutter) 3rem;
+  border-top: 1px solid var(--shell-line);
+  font-family: var(--shell-mono);
+  font-size: 0.8rem;
+  color: var(--shell-muted);
+}
+.shell-footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin-bottom: 0.75rem;
+}
+.shell-footer a {
+  color: inherit;
+}
+
+/* Plain pages (About, Content usage, etc.) */
+.page {
+  max-width: var(--measure);
+  margin: 0 auto;
+  padding: 2.5rem var(--gutter);
+}
+.page h1 {
+  font-family: var(--shell-display);
+  font-size: clamp(1.8rem, 5vw, 2.6rem);
+  line-height: 1.1;
+  margin: 0 0 1.5rem;
+}
+.page h2 {
+  margin-top: 2.25rem;
+}
+.page-wide {
+  max-width: 72rem;
+}
+
+/* Timeline */
+.timeline-list {
+  display: flex;
+  flex-direction: column;
+}
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem var(--gutter);
+  background: var(--shell-fg);
+  color: var(--shell-bg);
+  font-family: var(--shell-mono);
+  font-size: 0.85rem;
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+.filter-bar[hidden] {
+  display: none;
+}
+.filter-bar p {
+  margin: 0;
+}
+.timeline-empty,
+.timeline-status {
+  text-align: center;
+  font-family: var(--shell-mono);
+  color: var(--shell-muted);
+  padding: 2rem var(--gutter);
+  margin: 0;
+}
+.timeline-sentinel {
+  height: 1px;
+}
+
+/* Related entries under a permalink */
+.related {
+  max-width: var(--measure);
+  margin: 3rem auto 0;
+  padding: 0 var(--gutter);
+}
+.related h2 {
+  font-family: var(--shell-mono);
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--shell-muted);
+}
+.related ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 1rem;
+}
+.related a {
+  display: grid;
+  gap: 0.15rem;
+  text-decoration: none;
+  padding: 1rem;
+  border: 1px solid var(--shell-line);
+}
+.related a:hover {
+  border-color: var(--shell-accent);
+}
+.related-title {
+  font-weight: 700;
+}
+.related time,
+.related-excerpt {
+  font-size: 0.875rem;
+  color: var(--shell-muted);
+}
+
+/* Archive / index */
+.archive-search {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: end;
+  padding: 1rem;
+  border: 1px solid var(--shell-line);
+  font-family: var(--shell-mono);
+  font-size: 0.85rem;
+}
+.archive-search label {
+  display: grid;
+  gap: 0.25rem;
+}
+.archive-search input,
+.archive-search button {
+  font: inherit;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--shell-line);
+  background: var(--shell-bg);
+  color: var(--shell-fg);
+}
+.archive-search button {
+  background: var(--shell-fg);
+  color: var(--shell-bg);
+  cursor: pointer;
+}
+.archive-tags p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.9rem;
+  font-family: var(--shell-mono);
+  font-size: 0.9rem;
+}
+.archive-tags small {
+  color: var(--shell-muted);
+}
+.archive-year ul {
+  list-style: none;
+  padding: 0;
+}
+.archive-year li {
+  display: flex;
+  gap: 1rem;
+  padding: 0.35rem 0;
+  border-bottom: 1px dashed var(--shell-line);
+}
+.archive-year time {
+  flex: 0 0 9.5rem;
+  color: var(--shell-muted);
+  font-family: var(--shell-mono);
+  font-size: 0.85rem;
+}
+@media (max-width: 30rem) {
+  .archive-year li {
+    flex-direction: column;
+    gap: 0;
+  }
+}
+
+/* Gallery */
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: 1.25rem;
+}
+.gallery-item {
+  margin: 0;
+}
+.gallery-thumb {
+  all: unset;
+  cursor: zoom-in;
+  display: block;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: var(--shell-line);
+}
+.gallery-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s;
+}
+.gallery-thumb:hover img {
+  transform: scale(1.03);
+}
+.gallery-item figcaption {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-top: 0.4rem;
+  font-size: 0.85rem;
+}
+.gallery-medium {
+  color: var(--shell-muted);
+  font-family: var(--shell-mono);
+}
+.gallery-dialog {
+  max-width: min(60rem, 94vw);
+  max-height: 92vh;
+  padding: 0;
+  border: 0;
+  background: var(--shell-bg);
+  color: var(--shell-fg);
+}
+.gallery-dialog::backdrop {
+  background: #000c;
+}
+.gallery-dialog img {
+  max-height: 70vh;
+  width: auto;
+  margin: 0 auto;
+}
+.gallery-dialog-text {
+  padding: 1rem 1.5rem 1.5rem;
+}
+.gallery-meta {
+  color: var(--shell-muted);
+  font-family: var(--shell-mono);
+  font-size: 0.85rem;
+}
+.gallery-close {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  width: 2.5rem;
+  height: 2.5rem;
+  font-size: 1.5rem;
+  border: 0;
+  background: var(--shell-bg);
+  color: var(--shell-fg);
+  cursor: pointer;
+}
+
+/* Age gate */
+.age-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: var(--shell-bg);
+}
+.age-gate[hidden] {
+  display: none;
+}
+.age-gate-card {
+  max-width: 28rem;
+  padding: 2rem;
+  border: 1px solid var(--shell-line);
+}
+.age-gate-title {
+  font-family: var(--shell-display);
+  font-size: 1.5rem;
+  line-height: 1.2;
+  margin-top: 0;
+}
+.age-gate-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+}
+.age-gate button {
+  font: inherit;
+  padding: 0.7rem 1.2rem;
+  border: 0;
+  background: var(--shell-accent);
+  color: var(--shell-bg);
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

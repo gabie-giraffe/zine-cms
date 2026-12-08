@@ -1,0 +1,54 @@
+# Configuration: `src/zine.config.mjs`
+
+```js
+/** @type {import('zine-cms/lib/types').SiteConfig} */
+export default {
+  name: 'My Zine',
+  tagline: 'Things I make and think about.',
+  url: 'https://my-zine.example',
+  lang: 'en',
+  author: 'Me',
+  timelineBase: '/',
+  gallery: false,
+  nav: [
+    { label: 'Timeline', href: '/' },
+    { label: 'Index', href: '/archive/' },
+    { label: 'About', href: '/about/' },
+  ],
+  social: [],
+  adult: false,
+  indexable: true,
+  defaultCover: undefined,
+  forbidTags: ['private'],
+};
+```
+
+| Option | Required | Default | What it does |
+|---|---|---|---|
+| `name` | yes | | Zine name: header, browser title, RSS, link previews |
+| `tagline` | | none | Short description: home page meta description, RSS |
+| `url` | yes | | Public address, no trailing slash. Used for canonical links, sitemap, RSS and social preview images |
+| `lang` | yes | | Language code (`en`, `fr`, `es`…). Also used to format dates |
+| `author` | | `name` | Shown in the footer copyright |
+| `timelineBase` | | `'/'` | Where the timeline lives. Use e.g. `'/blog/'` when the home page is your own `src/pages/index.astro` |
+| `gallery` | | `false` | `true` adds `/gallery/`, built from `content/Gallery` |
+| `nav` | yes | | Header links: `{ label, href }` |
+| `social` | | `[]` | Footer links to your profiles, marked `rel="me"` (Mastodon uses this to verify you) |
+| `adult` | | `false` | `true` shows an 18+ confirmation before the zine (remembered per browser) and adds adult rating meta |
+| `indexable` | | `true` | `false` asks search engines not to index the zine |
+| `defaultCover` | | none | Social preview image for pages without their own `cover`, e.g. `'/og.png'` from `public/` |
+| `forbidTags` | | `[]` | If any note in `content/` carries one of these tags, the sync stops and publishes nothing |
+
+You can export more things from this file for your own pages to use. The hypnotherapy zine, for example, exports a `booking` object:
+
+```js
+export const booking = { status: 'soon', url: '', email: 'hello@example.com' };
+```
+
+```astro
+---
+import { booking } from '../zine.config.mjs';
+---
+```
+
+The settings file is plain JavaScript (`.mjs`) so the `npm run sync` command can read it without a build step.

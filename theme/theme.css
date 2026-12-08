@@ -1,0 +1,40 @@
+/* Default theme: a quiet shell and two entry layouts.
+   Shell colours/fonts: the --shell-* variables.
+   Entry layouts: one `.layout-<name>` block per name listed in theme.config.mjs. */
+
+:root {
+  --shell-bg: #fbfaf7;
+  --shell-fg: #1d1b19;
+  --shell-muted: #6f6a63;
+  --shell-accent: #d6336c;
+  --shell-line: #1d1b1922;
+  --shell-font: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --shell-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  --shell-display: var(--shell-mono);
+}
+
+/* default — inherits the site shell */
+.layout-default {
+}
+
+/* editorial — big serif, lots of air */
+.layout-editorial {
+  --e-bg: #ffffff;
+  --e-fg: #161616;
+  --e-accent: #a8321e;
+  --e-font: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+  font-size: 1.15rem;
+  line-height: 1.75;
+}
+.layout-editorial .entry-title {
+  font-weight: 400;
+  font-style: italic;
+  font-size: clamp(2.2rem, 8vw, 4.2rem);
+}
+.layout-editorial .entry-body > p:first-of-type::first-letter {
+  float: left;
+  font-size: 3.6em;
+  line-height: 0.85;
+  padding: 0.05em 0.1em 0 0;
+  color: var(--e-accent);
+}

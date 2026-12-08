@@ -1,0 +1,90 @@
+---
+import '../styles/base.css';
+import '../styles/entry.css';
+import type { SiteConfig } from '../lib/types';
+import AgeGate from './AgeGate.astro';
+
+interface Props {
+  site: SiteConfig;
+  title?: string;
+  description?: string;
+  image?: string;
+  type?: 'website' | 'article';
+  noindex?: boolean;
+  bare?: boolean; // single-entry view: minimal chrome
+  footerPages?: { id: string; data: { title: string } }[];
+}
+
+const { site, title, description, image, type = 'website', noindex = false, bare = false, footerPages = [] } = Astro.props;
+const fullTitle = title ? `${title} · ${site.name}` : site.name;
+const desc = description ?? site.tagline ?? '';
+const canonical = new URL(Astro.url.pathname, site.url).href;
+const img = image ?? site.defaultCover;
+const ogImage = img ? new URL(img, site.url).href : undefined;
+const robots = noindex || site.indexable === false ? 'noindex, nofollow' : 'index, follow';
+const here = Astro.url.pathname;
+---
+
+<!doctype html>
+<html lang={site.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={desc} />
+    <link rel="canonical" href={canonical} />
+    <meta name="robots" content={robots} />
+    {site.adult && <meta name="rating" content="adult" />}
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={title ?? site.name} />
+    <meta property="og:description" content={desc} />
+    <meta property="og:type" content={type} />
+    <meta property="og:url" content={canonical} />
+    {ogImage && <meta property="og:image" content={ogImage} />}
+    <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
+    <link rel="alternate" type="application/rss+xml" title={site.name} href="/rss.xml" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <slot name="head" />
+  </head>
+  <body class:list={['shell', { bare }]}>
+    {site.adult && <AgeGate siteName={site.name} />}
+    <a class="skip" href="#main">Skip to content</a>
+    {
+      !bare && (
+        <header class="shell-header">
+          <a class="shell-logo" href="/">{site.name}</a>
+          <nav aria-label="Main">
+            {site.nav.map((l) => (
+              <a href={l.href} aria-current={here === l.href ? 'page' : undefined}>
+                {l.label}
+              </a>
+            ))}
+          </nav>
+        </header>
+      )
+    }
+    {bare && <a class="shell-back" href={site.timelineBase}>← {site.name}</a>}
+    <main id="main">
+      <slot />
+    </main>
+    <footer class="shell-footer">
+      <nav aria-label="Site pages">
+        {footerPages.map((p) => <a href={`/${p.id}/`}>{p.data.title}</a>)}
+        <a href="/archive/">Index</a>
+        <a href="/rss.xml">RSS</a>
+      </nav>
+      {
+        site.social && site.social.length > 0 && (
+          <nav aria-label="Elsewhere">
+            {site.social.map((s) => (
+              <a href={s.href} rel="me noopener">
+                {s.label}
+              </a>
+            ))}
+          </nav>
+        )
+      }
+      <p>© {new Date().getFullYear()} {site.author ?? site.name}</p>
+    </footer>
+  </body>
+</html>

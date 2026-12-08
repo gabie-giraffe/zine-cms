@@ -1,0 +1,18 @@
+---
+// Pages from content/Pages (About, Content usage, …).
+import { getCollection, render } from 'astro:content';
+import ZineLayout from '../layouts/ZineLayout.astro';
+
+export async function getStaticPaths() {
+  return (await getCollection('pages')).map((page) => ({ params: { page: page.id }, props: { page } }));
+}
+const { page } = Astro.props;
+const { Content } = await render(page);
+---
+
+<ZineLayout title={page.data.title} description={page.data.description}>
+  <article class="page">
+    <h1>{page.data.title}</h1>
+    <Content />
+  </article>
+</ZineLayout>

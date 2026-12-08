@@ -1,0 +1,14 @@
+---
+// Bare entry HTML that the timeline fetches while you scroll. Not meant to be visited.
+import Entry from '../components/Entry.astro';
+import { getEntries } from '../lib/entries';
+import site from '@zine/site/zine.config.mjs';
+
+export async function getStaticPaths() {
+  return (await getEntries()).map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+const { entry } = Astro.props;
+---
+
+<meta name="robots" content="noindex" />
+<Entry entry={entry} timelineBase={site.timelineBase ?? '/'} lang={site.lang} />

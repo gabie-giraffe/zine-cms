@@ -1,0 +1,14 @@
+---
+import ZineLayout from '../layouts/ZineLayout.astro';
+import ArchiveIndex from '../components/ArchiveIndex.astro';
+import { getEntries } from '../lib/entries';
+import site from '@zine/site/zine.config.mjs';
+const entries = await getEntries();
+---
+
+<ZineLayout title="Index">
+  <div class="page">
+    <h1>Index</h1>
+    <ArchiveIndex entries={entries} base={site.timelineBase ?? '/'} lang={site.lang} />
+  </div>
+</ZineLayout>

@@ -1,0 +1,21 @@
+---
+// Permalink: one entry, plus related entries. This is the URL to share on social media.
+import ZineLayout from '../layouts/ZineLayout.astro';
+import Entry from '../components/Entry.astro';
+import Related from '../components/Related.astro';
+import { excerpt, getEntries, related } from '../lib/entries';
+import site from '@zine/site/zine.config.mjs';
+
+export async function getStaticPaths() {
+  const all = await getEntries();
+  return all.map((entry) => ({ params: { slug: entry.id }, props: { entry, all } }));
+}
+const { entry, all } = Astro.props;
+const base = site.timelineBase ?? '/';
+---
+
+<ZineLayout title={entry.data.title} description={excerpt(entry)} image={entry.data.cover} type="article" bare>
+  <Entry entry={entry} timelineBase={base} lang={site.lang} headingLevel={1} />
+  <Related items={related(entry, all)} lang={site.lang} />
+  <p class="timeline-status"><a href={`${base}#${entry.id}`}>See this in the timeline →</a></p>
+</ZineLayout>

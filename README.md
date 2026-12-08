@@ -1,0 +1,29 @@
+# zine-cms
+
+The engine for zine-style timeline blogs on [Astro](https://astro.build). A zine brings its own content, theme and settings; zine-cms provides the infinite-scroll timeline, entry pages, filters, index, gallery, RSS, the 18+ gate, and a sync that turns Obsidian-style markdown into pages.
+
+```
+my-zine/
+  core/       ← this repo
+  content/    Posts/ (any subfolders, e.g. 2026/12/), Gallery/, Pages/, Attachments/
+  theme/      theme.config.mjs + theme.css
+  src/        zine.config.mjs, content.config.ts, custom pages
+  public/
+```
+
+```bash
+npm install
+npm run dev              # syncs content/ and live-reloads as you edit
+npm run build            # → dist/
+npm run sync -- --dry    # list what would publish
+```
+
+## Documentation
+
+- [Getting started](docs/getting-started.md): make a new zine
+- [Writing content](docs/writing.md): folders, file names and titles, Obsidian syntax, media, links
+- [Frontmatter reference](docs/frontmatter.md): every supported field
+- [Configuration](docs/configuration.md): `src/zine.config.mjs`
+- [Themes](docs/themes.md): how themes work and how to make one
+- [Pages and routes](docs/pages-and-routes.md): built-in routes, custom pages, helpers
+- [Deploying and updating](docs/deploying.md): hosting, the core as a git submodule

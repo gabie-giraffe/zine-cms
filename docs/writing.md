@@ -1,0 +1,126 @@
+# Writing content
+
+All of a zine's writing lives in `content/`, in version control. Draft wherever you like (e.g. Obsidian), then copy the finished note in.
+
+```
+content/
+  Posts/          timeline entries
+  Gallery/        art pieces (only shown if the zine has `gallery: true`)
+  Pages/          standalone pages: About, Content usage, Privacy…
+  Attachments/    images, audio, video and PDFs that notes embed
+```
+
+Files can be `.md` or `.mdx`. Files and folders whose names start with `.` are ignored.
+
+## Organizing with subfolders
+
+Subfolders are for you, not your visitors. Organize posts however you like, for example by year and month:
+
+```
+content/Posts/
+  2026/
+    11/
+      2026-11-12 171846 Differentiation.md
+      2026-11-20 Triceratops.md
+    12/
+      2026-12-07 Today is the Day.md
+```
+
+Visitors still see one timeline, newest first. Folder names never appear in addresses: a post's address comes from its title (or `slug:`), not its location. Moving a file to another folder doesn't change its URL. Subfolders work the same way in `Gallery/`, `Pages/` and `Attachments/`.
+
+## File names, titles and dates
+
+You can start a file name with a date, and optionally a time. This keeps files sorted and easy to find:
+
+| File name | Title shown | `created` if not set |
+|---|---|---|
+| `2026-11-20 Triceratops.md` | Triceratops | 2026-11-20 |
+| `2026-11-12 171846 Differentiation.md` | Differentiation | 2026-11-12 17:18:46 |
+| `202611031709_other post.md` | other post | 2026-11-03 17:09 |
+| `2026-11-20T17:18 Notes.md` | Notes | 2026-11-20 17:18 |
+| `Kiln day.md` | Kiln day | file's modification date (with a warning) |
+
+**The timestamp is never used as part of the title.** To choose the title yourself, set it in the frontmatter:
+
+```yaml
+---
+title: On differentiation
+---
+```
+
+The rules, in order:
+
+- **Title:** `title:` from the frontmatter if set; otherwise the file name without its leading timestamp.
+- **Date:** `created:` from the frontmatter if set; otherwise the timestamp in the file name; otherwise the file's modification date.
+- **Address (slug):** `slug:` if set; otherwise made from the title (posts and gallery items) or the file name without timestamp (pages, so `about.md` stays `/about/`).
+
+  For example, `title: On differentiation` gives `/entry/on-differentiation/`.
+
+  When two posts end up with the same address, e.g. two called "Weekly update", the later one gets its date added: `/entry/2026-12-01-weekly-update/`. Set `slug:` to pin an address that must never change.
+
+## Publishing
+
+Every note in `content/` is published unless its frontmatter says:
+
+- `publish: false`: kept in the repo, never published
+- `draft: true`: shown in `npm run dev` only, marked "draft"
+
+The zine's `forbidTags` setting is a safety net: if any note carries one of those tags, the sync stops and publishes nothing.
+
+## Obsidian syntax
+
+| In a note | On the site |
+|---|---|
+| `![[photo.jpg]]` | image |
+| `![[photo.jpg\|A caption]]` | image with alt text |
+| `![[memo.m4a]]` (mp3, m4a, ogg, wav, flac) | audio player |
+| `![[clip.mp4]]` (mp4, webm, mov) | video player |
+| `![[document.pdf]]` | link to the file |
+| `![](https://www.youtube.com/watch?v=…)` | YouTube embed (privacy-enhanced mode) |
+| `![](https://vimeo.com/…)` | Vimeo embed |
+| `![](https://open.spotify.com/track/…)` | Spotify player |
+| `[[Other note]]` | link to that entry, showing its title |
+| `[[Other note\|custom text]]` | link with your text |
+| `[[Other note#Heading]]` | link to a heading in that entry |
+| `==highlighted==` | highlighted text |
+| `> [!note] Title` | blockquote with a bold title |
+| `%%private comment%%` | removed |
+| `![[Some other note]]` (embedding a note) | removed, with a warning |
+
+Regular markdown works too: `![alt](Attachments/photo.jpg)`, `[text](Other%20note.md)`, tables, code blocks, footnotes. Raw HTML is allowed.
+
+## Links between notes
+
+`[[…]]` links are matched, in order, against:
+
+1. the exact file name (with its timestamp), or an `aliases:` entry
+2. the file name without its timestamp, or the title
+
+If a name matches several notes (e.g. `[[Weekly update]]`), the sync warns you and leaves the text unlinked. Use the full file name instead.
+
+A link to a note that isn't in `content/` becomes plain text, so private note names are never turned into links.
+
+## Media
+
+Embedded files must be somewhere inside `content/`. Put them in `content/Attachments/` (subfolders are fine). They're found by file name, wherever the note is. Only files that a published note actually uses are copied to the site, into `public/media/<entry-slug>/`.
+
+Keep files under 25 MB; many hosts reject bigger ones. For long videos, use YouTube or Vimeo embeds.
+
+## Copies, not symlinks
+
+Git stores a symlink as the path it points to, not the file. A host can't follow that path, and it reveals where the file lives on your computer. The sync warns when `content/` contains symlinks to absolute paths.
+
+## Custom components (MDX)
+
+For a one-off interactive or custom-designed entry, write it as `.mdx` and import an Astro component from your zine's `src/components/`:
+
+```mdx
+---
+title: An unusual entry
+---
+import Collage from '../../../src/components/Collage.astro';
+
+<Collage />
+```
+
+Relative import paths are resolved from `.zine/content/entries/`, which is three levels below the zine folder.

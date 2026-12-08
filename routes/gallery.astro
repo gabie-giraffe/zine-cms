@@ -1,0 +1,15 @@
+---
+import { getCollection } from 'astro:content';
+import ZineLayout from '../layouts/ZineLayout.astro';
+import Gallery from '../components/Gallery.astro';
+import site from '@zine/site/zine.config.mjs';
+
+const items = (await getCollection('gallery')).sort((a, b) => b.data.created.getTime() - a.data.created.getTime());
+---
+
+<ZineLayout title="Gallery">
+  <div class="page page-wide">
+    <h1>Gallery</h1>
+    <Gallery items={items} lang={site.lang} />
+  </div>
+</ZineLayout>

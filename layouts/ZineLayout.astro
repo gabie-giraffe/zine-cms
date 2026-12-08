@@ -1,0 +1,16 @@
+---
+// The page shell every route uses: core styles, then the zine's theme, then its settings.
+// Use it in your own pages too:  import ZineLayout from 'zine-cms/layouts/ZineLayout.astro';
+import { getCollection } from 'astro:content';
+import BaseLayout from '../components/BaseLayout.astro';
+import '@zine/theme/theme.css';
+import site from '@zine/site/zine.config.mjs';
+
+const pages = (await getCollection('pages'))
+  .filter((p) => p.data.footer)
+  .sort((a, b) => a.data.order - b.data.order);
+---
+
+<BaseLayout site={site} footerPages={pages} {...Astro.props}>
+  <slot />
+</BaseLayout>

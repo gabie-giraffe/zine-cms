@@ -1,0 +1,53 @@
+---
+// Art gallery grid with a lightbox. Items come from the `gallery` collection.
+import { render, type CollectionEntry } from 'astro:content';
+import { formatDate } from '../lib/entries';
+interface Props {
+  items: CollectionEntry<'gallery'>[];
+  lang?: string;
+}
+const { items, lang = 'en' } = Astro.props;
+const rendered = await Promise.all(
+  items.map(async (item) => ({ item, Content: (await render(item)).Content })),
+);
+---
+
+<div class="gallery" data-gallery>
+  {
+    rendered.map(({ item, Content }) => (
+      <figure class="gallery-item" id={item.id}>
+        <button type="button" class="gallery-thumb" data-open={item.id} aria-label={`Open ${item.data.title}`}>
+          <img src={item.data.image} alt={item.data.alt ?? item.data.title} loading="lazy" />
+        </button>
+        <figcaption>
+          <span class="gallery-title">{item.data.title}</span>
+          {item.data.medium && <span class="gallery-medium">{item.data.medium}</span>}
+        </figcaption>
+        <dialog class="gallery-dialog" data-dialog={item.id}>
+          <img src={item.data.image} alt={item.data.alt ?? item.data.title} />
+          <div class="gallery-dialog-text">
+            <h2>{item.data.title}</h2>
+            <p class="gallery-meta">
+              {[item.data.medium, formatDate(item.data.created, lang)].filter(Boolean).join(' · ')}
+            </p>
+            {item.data.description && <p>{item.data.description}</p>}
+            <Content />
+          </div>
+          <form method="dialog">
+            <button class="gallery-close" aria-label="Close">×</button>
+          </form>
+        </dialog>
+      </figure>
+    ))
+  }
+</div>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-open]').forEach((btn) => {
+    const dlg = document.querySelector<HTMLDialogElement>(`[data-dialog="${btn.dataset.open}"]`);
+    btn.addEventListener('click', () => dlg?.showModal());
+    dlg?.addEventListener('click', (e) => {
+      if (e.target === dlg) dlg.close(); // click on backdrop
+    });
+  });
+</script>

@@ -1,0 +1,106 @@
+# Pages and routes
+
+## Built-in routes
+
+| Address | What it shows |
+|---|---|
+| `timelineBase` (default `/`) | The timeline: the 10 newest entries, with older ones loading as you scroll |
+| `…?tags=a,b` | Entries with all of those tags |
+| `…?from=2026-01-01&to=2026-06-30` | Entries in a date range |
+| `…?q=glaze` | Keyword search (title, summary, tags, text) |
+| `…#<slug>` | Jumps to that entry in the timeline, loading older batches if needed |
+| `/entry/<slug>/` | One entry on its own, with related entries (by shared tags). The address to share on social media |
+| `/archive/` | Index: search form, topics, every entry by year. Works without JavaScript |
+| `/<page>/` | A page from `content/Pages` |
+| `/gallery/` | Gallery grid with lightbox (if `gallery: true`) |
+| `/rss.xml` | RSS feed |
+| `/sitemap-index.xml` | Sitemap (from `@astrojs/sitemap`) |
+| `/timeline.json`, `/fragment/<slug>/` | Used by the timeline while scrolling; not for visitors |
+
+## Add your own pages
+
+Any file in `src/pages/` becomes a page, as usual in Astro. Wrap it in `ZineLayout` to get the zine's header, footer and theme:
+
+```astro
+---
+// src/pages/now.astro → /now/
+import ZineLayout from 'zine-cms/layouts/ZineLayout.astro';
+---
+
+<ZineLayout title="Now" description="What I'm up to these days.">
+  <div class="page">
+    <h1>Now</h1>
+    <p>…</p>
+  </div>
+</ZineLayout>
+```
+
+`ZineLayout` props:
+
+| Prop | What it does |
+|---|---|
+| `title` | Page title (browser tab: "title · zine name") |
+| `description` | Meta description / link preview text |
+| `image` | Social preview image |
+| `type` | `'website'` (default) or `'article'` |
+| `noindex` | `true` asks search engines to skip this page |
+| `bare` | `true` hides the header, for a standalone feel |
+
+Useful classes: `.page` (a centred column of text) and `.page-wide` (a wider column).
+
+## Replace a built-in route
+
+If `src/pages/` has a file for a built-in route, zine-cms uses yours instead. For example:
+
+- `src/pages/index.astro` replaces the timeline at `/`. Set `timelineBase: '/blog/'` to move the timeline elsewhere.
+- `src/pages/archive.astro` replaces the index.
+- `src/pages/entry/[slug].astro` replaces entry pages.
+
+The dev server logs `Using src/pages for …` for each one it skips.
+
+## Use zine-cms pieces in your pages
+
+```astro
+---
+import ZineLayout from 'zine-cms/layouts/ZineLayout.astro';
+import Entry from 'zine-cms/components/Entry.astro';
+import Timeline from 'zine-cms/components/Timeline.astro';
+import { getEntries, excerpt, formatDate, related, allTags } from 'zine-cms/lib/entries';
+import site from '../zine.config.mjs';
+
+const entries = await getEntries(); // published entries, newest first (drafts too in dev)
+const latest = entries.slice(0, 3);
+---
+
+<ZineLayout>
+  {latest.map((e) => (
+    <article class="card">
+      <time>{formatDate(e.data.created, site.lang)}</time>
+      <h3><a href={`/entry/${e.id}/`}>{e.data.title}</a></h3>
+      <p>{excerpt(e, 140)}</p>
+    </article>
+  ))}
+</ZineLayout>
+```
+
+| Helper | Returns |
+|---|---|
+| `getEntries()` | All published entries, newest first |
+| `excerpt(entry, n)` | The entry's `summary`, or its first `n` characters |
+| `formatDate(date, lang)` | e.g. "December 7, 2026" |
+| `related(entry, all, n)` | Up to `n` entries sharing the most tags |
+| `allTags(entries)` | `[tag, count]` pairs, most used first |
+
+| Component | Props |
+|---|---|
+| `Entry` | `entry`, `timelineBase`, `lang`, `headingLevel` (1 or 2) |
+| `Timeline` | `entries`, `base`, `lang`, `batch` (default 10) |
+| `Related` | `items`, `lang`, `title` |
+| `ArchiveIndex` | `entries`, `base`, `lang` |
+| `Gallery` | `items` (from `getCollection('gallery')`), `lang` |
+
+Pages from `content/Pages` are available with `getCollection('pages')` from `astro:content`.
+
+## Your own components
+
+Put them in `src/components/` and import them with a relative path. To use them inside a post, write the post as `.mdx` (see [Writing content](writing.md#custom-components-mdx)).

@@ -1,0 +1,123 @@
+/* Structural entry styles shared by every theme.
+   Themes define the look of each layout in theme/theme.css with `.layout-<name>` blocks
+   that set --e-bg / --e-fg / --e-accent / --e-font (and anything else). */
+
+.entry {
+  --e-bg: var(--shell-bg);
+  --e-fg: var(--shell-fg);
+  --e-accent: var(--shell-accent);
+  --e-font: var(--shell-font);
+  --e-head: var(--e-font);
+  background: var(--e-bg);
+  color: var(--e-fg);
+  font-family: var(--e-font);
+  padding: clamp(2.5rem, 8vw, 5rem) var(--gutter);
+  overflow-wrap: break-word;
+  position: relative;
+}
+.entry + .entry {
+  border-top: 1px solid var(--shell-line);
+}
+.entry-inner {
+  max-width: var(--measure);
+  margin: 0 auto;
+}
+.entry-head time {
+  font-family: var(--shell-mono);
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+  opacity: 0.75;
+}
+.entry-title {
+  font-family: var(--e-head);
+  font-size: clamp(1.75rem, 6vw, 3rem);
+  line-height: 1.05;
+  margin: 0.3rem 0 1.5rem;
+  letter-spacing: -0.02em;
+}
+.entry-title a {
+  text-decoration: none;
+}
+.entry-title a:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--e-accent);
+  text-decoration-thickness: 3px;
+}
+.entry-draft {
+  font-family: var(--shell-mono);
+  font-size: 0.75rem;
+  background: var(--e-accent);
+  color: var(--e-bg);
+  padding: 0.1rem 0.4rem;
+}
+.entry-body a {
+  color: var(--e-accent);
+}
+.entry-body img,
+.entry-body video {
+  margin: 1.5rem auto;
+}
+.entry-body figure {
+  margin: 1.5rem 0;
+}
+.entry-body figcaption {
+  font-size: 0.85rem;
+  opacity: 0.75;
+}
+.entry-body audio {
+  width: 100%;
+  margin: 1rem 0;
+}
+.entry-body .embed {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  margin: 1.5rem 0;
+}
+.entry-body .embed iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.entry-body blockquote {
+  margin: 1.5rem 0;
+  padding-left: 1rem;
+  border-left: 3px solid var(--e-accent);
+}
+.entry-body pre {
+  overflow-x: auto;
+  padding: 1rem;
+  font-size: 0.875rem;
+}
+.entry-body table {
+  display: block;
+  overflow-x: auto;
+  border-collapse: collapse;
+}
+.entry-body td,
+.entry-body th {
+  border: 1px solid currentColor;
+  padding: 0.35rem 0.6rem;
+}
+.entry-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.9rem;
+  margin-top: 2rem;
+  font-family: var(--shell-mono);
+  font-size: 0.85rem;
+}
+.entry-tags a {
+  color: var(--e-accent);
+  text-decoration: none;
+}
+.entry-tags a:hover {
+  text-decoration: underline;
+}
+
+.entry-body mark {
+  background: color-mix(in srgb, var(--e-accent) 35%, transparent);
+  color: inherit;
+  padding: 0 0.15em;
+}

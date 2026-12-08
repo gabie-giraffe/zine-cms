@@ -1,0 +1,28 @@
+---
+import { excerpt, formatDate, type Entry } from '../lib/entries';
+interface Props {
+  items: Entry[];
+  lang?: string;
+  title?: string;
+}
+const { items, lang = 'en', title = 'Related' } = Astro.props;
+---
+
+{
+  items.length > 0 && (
+    <aside class="related" aria-label={title}>
+      <h2>{title}</h2>
+      <ul>
+        {items.map((e) => (
+          <li>
+            <a href={`/entry/${e.id}/`}>
+              <span class="related-title">{e.data.title}</span>
+              <time>{formatDate(e.data.created, lang)}</time>
+              <span class="related-excerpt">{excerpt(e, 120)}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </aside>
+  )
+}
