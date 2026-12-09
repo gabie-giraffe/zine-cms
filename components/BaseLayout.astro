@@ -48,7 +48,7 @@ const here = Astro.url.pathname;
     <slot name="head" />
   </head>
   <body class:list={['shell', { bare }]}>
-    {site.adult && <AgeGate siteName={site.name} />}
+    {site.adult && <AgeGate siteName={site.name} minAge={site.minAge} />}
     <a class="skip" href="#main">Skip to content</a>
     {
       !bare && (

@@ -17,6 +17,7 @@ export default {
   ],
   social: [],
   adult: false,
+  minAge: 18,
   indexable: true,
   defaultCover: undefined,
   forbidTags: ['private'],
@@ -35,7 +36,8 @@ export default {
 | `gallery` | | `false` | `true` adds `/gallery/`, built from `content/Gallery` |
 | `nav` | yes | | Header links: `{ label, href }` |
 | `social` | | `[]` | Footer links to your profiles, marked `rel="me"` (Mastodon uses this to verify you) |
-| `adult` | | `false` | `true` shows an 18+ confirmation before the zine (remembered per browser) and adds adult rating meta |
+| `adult` | | `false` | `true` shows an age confirmation before the zine (remembered per browser) and adds adult rating meta |
+| `minAge` | | `18` | The age the gate asks visitors to confirm, e.g. `19` where that's the age of majority. Raising it asks returning visitors again |
 | `indexable` | | `true` | `false` asks search engines not to index the zine |
 | `defaultCover` | | none | Social preview image for pages without their own `cover`, e.g. `'/og.png'` from `public/` |
 | `releaseName` | | none | Short name used by `npm run release`, e.g. `'gso'` → `releases/gso-2026-12-09T0801.zip` |

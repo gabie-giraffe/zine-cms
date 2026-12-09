@@ -1,6 +1,6 @@
 # zine-cms documentation
 
-zine-cms is the engine behind zine-style timeline blogs built with [Astro](https://astro.build). The engine provides the timeline, entry pages, index, gallery, RSS feed, 18+ gate, an optional events calendar and the content sync. Each zine brings its own content, theme, settings and any custom pages.
+zine-cms is the engine behind zine-style timeline blogs built with [Astro](https://astro.build). The engine provides the timeline, entry pages, index, gallery, RSS feed, age gate, an optional events calendar and the content sync. Each zine brings its own content, theme, settings and any custom pages.
 
 | Guide | What's in it |
 |---|---|

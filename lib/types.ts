@@ -19,8 +19,10 @@ export interface SiteConfig {
   nav: NavLink[];
   /** Profiles shown in the footer (rel="me"). Leave empty on zines that must stay unlinked. */
   social?: NavLink[];
-  /** Adds an 18+ gate and adult rating meta. */
+  /** Adds an age gate (18+ unless `minAge` says otherwise) and adult rating meta. */
   adult?: boolean;
+  /** Minimum age the age gate asks visitors to confirm, e.g. 19 where that's the age of majority. Default 18. */
+  minAge?: number;
   /** Set false to ask search engines not to index the zine. */
   indexable?: boolean;
   defaultCover?: string;

@@ -40,7 +40,7 @@ Ask before creating anything. Group the questions into a few rounds rather than 
 
 ### Audience and privacy
 
-15. **Adult content?** If yes, the zine gets `adult: true` (18+ gate and adult rating meta). Consider suggesting `indexable: false`.
+15. **Adult content?** If yes, the zine gets `adult: true` (age gate and adult rating meta). Ask for the minimum age (`minAge`, default 18; e.g. 19 where that's the age of majority, as in British Columbia). Consider suggesting `indexable: false`.
 16. **Search engines:** should it be indexed (`indexable`)?
 17. **Must it stay unlinked** from the user's other zines or identities? If yes:
     - leave `social: []` empty
@@ -92,7 +92,7 @@ Use the templates in `docs/getting-started.md` for:
 - `.gitignore`: add `releases/`.
 - `public/robots.txt`
 
-**`src/zine.config.mjs`:** fill in every option from the interview, including `releaseName`, `timelineBase`, `gallery`, `adult`, `indexable`, `forbidTags`, `nav`, `social` and `events`. Options are listed in `docs/configuration.md`.
+**`src/zine.config.mjs`:** fill in every option from the interview, including `releaseName`, `timelineBase`, `gallery`, `adult`, `minAge`, `indexable`, `forbidTags`, `nav`, `social` and `events`. Options are listed in `docs/configuration.md`.
 
 **`public/favicon.svg`:** a simple SVG in the theme's colours, e.g. the zine's initial or a motif. Don't use the user's other zines' favicons.
 
@@ -160,7 +160,7 @@ Then preview with `npm run dev` or `npm run preview`. If you can take screenshot
 - the timeline, an entry page, a content page, and the gallery (if enabled)
 - desktop width (about 1280px) and phone width (375px): no horizontal scrolling, text readable
 - each layout, by temporarily setting the sample post's `layout:` (put it back afterwards)
-- for `adult: true`: the age gate appears and remembers the answer
+- for `adult: true`: the age gate appears, shows the right age, and remembers the answer
 - for `events`: the calendar page, an event entry's when/where line, and `/events.ics`
 - for an unlinked zine: search the whole zine (outside `core/` and `node_modules/`) for the user's other names, sites and people. There must be no matches.
 

@@ -1,6 +1,6 @@
 # zine-cms
 
-The engine for zine-style timeline blogs on [Astro](https://astro.build). A zine brings its own content, theme and settings; zine-cms provides the infinite-scroll timeline, entry pages, filters, index, gallery, RSS, the 18+ gate, an optional events calendar, and a sync that turns Obsidian-style markdown into pages.
+The engine for zine-style timeline blogs on [Astro](https://astro.build). A zine brings its own content, theme and settings; zine-cms provides the infinite-scroll timeline, entry pages, filters, index, gallery, RSS, an age gate, an optional events calendar, and a sync that turns Obsidian-style markdown into pages.
 
 ```
 my-zine/
