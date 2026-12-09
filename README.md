@@ -27,3 +27,7 @@ npm run sync -- --dry    # list what would publish
 - [Themes](docs/themes.md): how themes work and how to make one
 - [Pages and routes](docs/pages-and-routes.md): built-in routes, custom pages, helpers
 - [Deploying and updating](docs/deploying.md): hosting, the core as a git submodule
+
+## Using an AI agent
+
+[AGENTS.md](AGENTS.md) tells AI coding agents how to scaffold a new zine on zine-cms: the questions to ask (purpose, structure, privacy, look and feel), then the files, theme, checks and report. Ask your agent to "create a new zine using zine-cms".

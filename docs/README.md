@@ -11,6 +11,7 @@ zine-cms is the engine behind zine-style timeline blogs built with [Astro](https
 | [Themes](themes.md) | How themes work and how to make a new one |
 | [Pages and routes](pages-and-routes.md) | Built-in routes, custom pages, overriding routes, helpers |
 | [Deploying and updating](deploying.md) | Building, hosting, the core as a git submodule, updating |
+| [AGENTS.md](../AGENTS.md) | For AI agents: how to scaffold a new zine, including the questions to ask you |
 
 ## The pieces of a zine
 
