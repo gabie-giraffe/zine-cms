@@ -14,7 +14,7 @@ const { entry, all } = Astro.props;
 const base = site.timelineBase ?? '/';
 ---
 
-<ZineLayout title={entry.data.title} description={excerpt(entry)} image={entry.data.cover} type="article" bare>
+<ZineLayout title={entry.data.title} description={excerpt(entry)} image={entry.data.cover} type="article">
   <Entry entry={entry} timelineBase={base} lang={site.lang} headingLevel={1} />
   <Related items={related(entry, all)} lang={site.lang} />
   <p class="timeline-status"><a href={`${base}#${entry.id}`}>See this in the timeline →</a></p>

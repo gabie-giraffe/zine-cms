@@ -85,7 +85,17 @@ Set these variables on `:root`:
 }
 ```
 
-You can also style shell elements directly: `.shell-header`, `.shell-logo`, `.shell-footer`, `.page`, `.filter-bar`, `.archive`, `.gallery`, `.age-gate`.
+You can also style shell elements directly: `.shell-header`, `.shell-logo`, `.shell-footer`, `.to-latest`, `.page`, `.filter-bar`, `.archive`, `.gallery`, `.age-gate`.
+
+**The header and footer always stay on screen, and take the look of the entry next to them.**
+- On the timeline, the header matches the entry under it (the highest visible one), and the footer matches the entry above it (the lowest visible one).
+- On an entry's own page, both match that entry. On other pages they use the shell look.
+
+This works by setting `--shell-bg`, `--shell-fg`, `--shell-accent`, `--shell-muted` and `--shell-line` on the header/footer from the entry's colours (including per-post overrides), and copying its background texture. So write shell styles with the `--shell-*` variables, and they'll follow along.
+- **Fonts and sizes** stay the shell's, so the header never changes height while scrolling.
+- **Low contrast:** if an entry's text and background are too close to read, the header/footer switch to black or white text.
+
+The floating "↑ Latest" button on the timeline sits just above the footer and shares its colours.
 
 ### 2. Layouts
 

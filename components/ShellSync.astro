@@ -1,0 +1,154 @@
+---
+// Keeps the sticky header and footer in tune with the page:
+//  - measures their heights (--header-h / --footer-h) so anchors and the filter bar sit clear of them
+//  - on the timeline: the header takes the look of the entry under it (the highest visible one),
+//    the footer the look of the entry above it (the lowest visible one)
+//  - on a page with a single entry (a permalink): both take that entry's look
+//  - elsewhere: the theme's shell look
+// "The look" = the entry's colours (layout + its per-post `theme:` overrides) and background texture,
+// applied by overriding the --shell-* variables on the header/footer, so theme styles for the shell keep working.
+// Fonts stay the shell's: changing them would change the header's height and make the page jump while scrolling.
+// If an entry's text and background are too close to read, the header/footer use black or white text instead.
+---
+
+<script>
+  const root = document.documentElement;
+  const header = document.querySelector<HTMLElement>('.shell-header');
+  const footer = document.querySelector<HTMLElement>('.shell-footer');
+
+  // ---- heights ----
+  const measure = () => {
+    root.style.setProperty('--header-h', `${header?.offsetHeight ?? 0}px`);
+    root.style.setProperty('--footer-h', `${footer?.offsetHeight ?? 0}px`);
+  };
+  measure();
+  const ro = new ResizeObserver(measure);
+  if (header) ro.observe(header);
+  if (footer) ro.observe(footer);
+
+  // ---- looks ----
+  type Look = { key: string; vars: Record<string, string>; image: string; size: string; position: string };
+  const cache = new WeakMap<Element, Look>();
+
+  // Resolve any CSS colour (hex, names, color-mix…) to [r, g, b] by letting the browser compute it.
+  const probe = document.createElement('span');
+  probe.style.display = 'none';
+  document.body.append(probe);
+  function rgb(color: string): number[] | null {
+    probe.style.color = '';
+    probe.style.color = color;
+    const c = getComputedStyle(probe).color; // "rgb(r, g, b)" or, for color-mix(), "color(srgb r g b)" in 0–1
+    const m = c.match(/[\d.]+/g);
+    if (!m || m.length < 3) return null;
+    const scale = c.startsWith('color(') ? 255 : 1;
+    return m.slice(0, 3).map((n) => Number(n) * scale);
+  }
+  function luminance([r, g, b]: number[]) {
+    const c = [r, g, b].map((v) => {
+      v /= 255;
+      return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  }
+  function contrast(a: number[], b: number[]) {
+    const [x, y] = [luminance(a), luminance(b)].sort((m, n) => n - m);
+    return (x + 0.05) / (y + 0.05);
+  }
+
+  function lookOf(article: HTMLElement): Look {
+    const hit = cache.get(article);
+    if (hit) return hit;
+    const cs = getComputedStyle(article);
+    const v = (name: string) => cs.getPropertyValue(name).trim();
+    const bg = cs.backgroundColor || v('--e-bg');
+    let fg = v('--e-fg') || cs.color;
+    let accent = v('--e-accent') || fg;
+    const bgRgb = rgb(bg);
+    const fgRgb = rgb(fg);
+    if (bgRgb && fgRgb && contrast(bgRgb, fgRgb) < 4.5) {
+      fg = luminance(bgRgb) > 0.4 ? '#111' : '#fff';
+      const acRgb = rgb(accent);
+      if (!acRgb || contrast(bgRgb, acRgb) < 3) accent = fg;
+    }
+    const vars: Record<string, string> = {
+      '--shell-bg': bg,
+      '--shell-fg': fg,
+      '--shell-accent': accent,
+      '--shell-muted': `color-mix(in srgb, ${fg} 68%, ${bg})`,
+      '--shell-line': `color-mix(in srgb, ${fg} 18%, transparent)`,
+    };
+    const look = {
+      key: `${article.id}|${article.className}|${article.getAttribute('style') ?? ''}`,
+      vars,
+      image: cs.backgroundImage,
+      size: cs.backgroundSize,
+      position: cs.backgroundPosition,
+    };
+    cache.set(article, look);
+    return look;
+  }
+
+  const VAR_NAMES = ['--shell-bg', '--shell-fg', '--shell-accent', '--shell-muted', '--shell-line'];
+
+  function apply(el: HTMLElement | null, look: Look | null) {
+    if (!el) return;
+    const key = look?.key ?? '';
+    if (el.dataset.lookOf === key) return;
+    el.dataset.lookOf = key;
+    for (const n of VAR_NAMES) el.style.removeProperty(n);
+    el.style.backgroundImage = '';
+    el.style.backgroundSize = '';
+    el.style.backgroundPosition = '';
+    if (!look) return;
+    for (const [n, val] of Object.entries(look.vars)) el.style.setProperty(n, val);
+    if (look.image && look.image !== 'none') {
+      el.style.backgroundImage = look.image;
+      el.style.backgroundSize = look.size;
+      el.style.backgroundPosition = look.position;
+    }
+  }
+
+  const timeline = document.querySelector<HTMLElement>('[data-timeline]');
+  const entries = () => Array.from(document.querySelectorAll<HTMLElement>('article.entry'));
+
+  // The entry crossing a horizontal line at y (viewport coordinates), if any.
+  function entryAt(y: number, list: HTMLElement[]) {
+    for (const a of list) {
+      const r = a.getBoundingClientRect();
+      if (r.top <= y && r.bottom > y) return a;
+      if (r.top > y) break; // entries are in page order
+    }
+    return null;
+  }
+
+  function update() {
+    const list = entries();
+    if (timeline) {
+      const top = (header?.getBoundingClientRect().bottom ?? 0) + 1;
+      const bottom = (footer?.getBoundingClientRect().top ?? innerHeight) - 1;
+      const h = entryAt(top, list);
+      const f = entryAt(bottom, list);
+      apply(header, h ? lookOf(h) : null);
+      apply(footer, f ? lookOf(f) : null);
+    } else if (list.length === 1) {
+      const look = lookOf(list[0]);
+      apply(header, look);
+      apply(footer, look);
+    }
+  }
+
+  let queued = false;
+  const schedule = () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => {
+      queued = false;
+      update();
+    });
+  };
+  update();
+  addEventListener('scroll', schedule, { passive: true });
+  addEventListener('resize', schedule);
+  // Entries added while scrolling, or a filter applied, change what's on screen.
+  if (timeline) new MutationObserver(schedule).observe(timeline, { childList: true, subtree: true });
+</script>

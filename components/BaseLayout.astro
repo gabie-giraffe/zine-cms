@@ -3,6 +3,7 @@ import '../styles/base.css';
 import '../styles/entry.css';
 import type { SiteConfig } from '../lib/types';
 import AgeGate from './AgeGate.astro';
+import ShellSync from './ShellSync.astro';
 
 interface Props {
   site: SiteConfig;
@@ -11,7 +12,7 @@ interface Props {
   image?: string;
   type?: 'website' | 'article';
   noindex?: boolean;
-  bare?: boolean; // single-entry view: minimal chrome
+  bare?: boolean; // hides the header (custom pages only; core routes always show it)
   footerPages?: { id: string; data: { title: string } }[];
 }
 
@@ -86,5 +87,6 @@ const here = Astro.url.pathname;
       }
       <p>© {new Date().getFullYear()} {site.author ?? site.name}</p>
     </footer>
+    <ShellSync />
   </body>
 </html>

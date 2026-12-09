@@ -4,12 +4,12 @@
 
 | Address | What it shows |
 |---|---|
-| `timelineBase` (default `/`) | The timeline: the 10 newest entries, with older ones loading as you scroll |
+| `timelineBase` (default `/`) | The timeline: the 10 newest entries, with older ones loading as you scroll, and a floating "↑ Latest" button back to the top |
 | `…?tags=a,b` | Entries with all of those tags |
 | `…?from=2026-01-01&to=2026-06-30` | Entries in a date range |
 | `…?q=glaze` | Keyword search (title, summary, tags, text) |
 | `…#<slug>` | Jumps to that entry in the timeline, loading older batches if needed |
-| `/entry/<slug>/` | One entry on its own, with related entries (by shared tags). The address to share on social media |
+| `/entry/<slug>/` | One entry on its own, with related entries (by shared tags). The address to share on social media. Header and footer take the entry's look |
 | `/archive/` | Index: search form, topics, every entry by year. Works without JavaScript |
 | `/<page>/` | A page from `content/Pages` |
 | `/gallery/` | Gallery grid with lightbox (if `gallery: true`) |
@@ -44,7 +44,7 @@ import ZineLayout from 'zine-cms/layouts/ZineLayout.astro';
 | `image` | Social preview image |
 | `type` | `'website'` (default) or `'article'` |
 | `noindex` | `true` asks search engines to skip this page |
-| `bare` | `true` hides the header, for a standalone feel |
+| `bare` | `true` hides the header, for a standalone feel (core routes never use it) |
 
 Useful classes: `.page` (a centred column of text) and `.page-wide` (a wider column).
 
