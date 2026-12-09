@@ -9,6 +9,25 @@ npm run preview   # serve dist/ locally to check it
 
 `dist/` is plain HTML, CSS and JavaScript, so it can be hosted anywhere.
 
+## Release bundles
+
+```bash
+npm run release
+```
+
+This builds the zine, then:
+
+1. moves `dist/` to `releases/<releaseName>-YYYY-MM-DDThhmm/` (local time, e.g. `releases/gso-2026-12-09T0801/`)
+2. zips it to `releases/gso-2026-12-09T0801.zip`, which extracts to that same folder
+
+Set `releaseName` in `src/zine.config.mjs` and add `releases/` to the zine's `.gitignore`. Add this to the zine's `package.json` scripts:
+
+```json
+"release": "astro build && node core/scripts/release.mjs"
+```
+
+It uses the `zip` command, which macOS and Linux include.
+
 ## Hosting
 
 Cloudflare Pages and Netlify both have free plans and build from a git repository:

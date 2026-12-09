@@ -24,6 +24,8 @@ export interface SiteConfig {
   /** Set false to ask search engines not to index the zine. */
   indexable?: boolean;
   defaultCover?: string;
+  /** Short name for release bundles: `npm run release` → releases/<releaseName>-YYYY-MM-DDThhmm.zip */
+  releaseName?: string;
   /** The content sync stops if a note carries one of these tags. */
   forbidTags?: string[];
 }
