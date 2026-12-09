@@ -185,9 +185,12 @@ export function runSync({ root, contentDir = 'content', forbidTags = [], maxMedi
     fs.writeFileSync(p, text);
   }
   for (const [dest, src] of mediaOut) {
-    if (fs.existsSync(dest) && fs.statSync(dest).size === fs.statSync(src).size && fs.statSync(dest).mtimeMs >= fs.statSync(src).mtimeMs) continue;
-    fs.mkdirSync(path.dirname(dest), { recursive: true });
-    fs.copyFileSync(src, dest);
+    const fresh = fs.existsSync(dest) && fs.statSync(dest).size === fs.statSync(src).size && fs.statSync(dest).mtimeMs >= fs.statSync(src).mtimeMs;
+    if (!fresh) {
+      fs.mkdirSync(path.dirname(dest), { recursive: true });
+      fs.copyFileSync(src, dest);
+    }
+    fs.chmodSync(dest, 0o644); // readable by the web server, whatever the source's permissions were
   }
   prune(OUT, new Set(outputs.keys()));
   for (const s of SECTIONS) fs.mkdirSync(path.join(OUT, s.out), { recursive: true }); // keep empty collections valid

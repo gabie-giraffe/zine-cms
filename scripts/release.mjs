@@ -38,6 +38,16 @@ if (fs.existsSync(folder) || fs.existsSync(zip)) fail(`releases/${name} already 
 fs.mkdirSync(releases, { recursive: true });
 fs.renameSync(dist, folder);
 
+// Files 644, folders 755, so any web server can read the site once the zip is extracted.
+(function normalize(dir) {
+  fs.chmodSync(dir, 0o755);
+  for (const d of fs.readdirSync(dir, { withFileTypes: true })) {
+    const p = path.join(dir, d.name);
+    if (d.isDirectory()) normalize(p);
+    else if (d.isFile()) fs.chmodSync(p, 0o644);
+  }
+})(folder);
+
 try {
   // zip from inside releases/ so the archive's top level is the <name>/ folder
   execFileSync('zip', ['-qr', '-X', `${name}.zip`, name], { cwd: releases, stdio: 'inherit' });
