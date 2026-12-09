@@ -86,6 +86,7 @@ git submodule add https://github.com/<owner>/zine-cms.git core
 
 Use the templates in `docs/getting-started.md` for:
 - `package.json`: name it after the folder, and include the `release` script from `docs/deploying.md`.
+- `.github/workflows/release.yml`: copy `core/templates/github/workflows/release.yml` unchanged. It builds, publishes a GitHub release and uploads to FTP on every merge to `main` (see "Automatic releases" in `docs/deploying.md`). Ask whether the user wants it; skip it if they host another way.
 - `astro.config.ts`
 - `tsconfig.json`
 - `src/content.config.ts`
@@ -179,7 +180,7 @@ Report to the user:
 - the layouts with a one-line description each
 - the draft pages that need their review
 - anything left as a placeholder (domain, emails, fees)
-- the next steps: review drafts, `git add -A && git commit`, create the remote repository, push, set up hosting (`docs/deploying.md`)
+- the next steps: review drafts, `git add -A && git commit`, create the remote repository, push, set up hosting (`docs/deploying.md`). If you added the release workflow, list the secrets and variables to add in the repository's settings (`FTP_USERNAME`, `FTP_PASSWORD`, `FTP_HOST`, `FTP_PARENT_DIR`, optional `FTP_PROTOCOL`, `FTP_PORT`, `RELEASE_TIMEZONE`)
 
 ## Rules
 

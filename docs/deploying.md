@@ -28,6 +28,44 @@ Set `releaseName` in `src/zine.config.mjs` and add `releases/` to the zine's `.g
 
 It uses the `zip` command, which macOS and Linux include.
 
+## Automatic releases with GitHub Actions
+
+`core/templates/github/workflows/release.yml` builds and publishes the zine every time something is merged (pushed) to `main`. You can also run it by hand from the repository's **Actions** tab.
+
+Each run:
+
+1. checks out the zine and its `core/` submodule (SSH submodule addresses are fetched over HTTPS)
+2. runs `npm ci` and `npm run release`
+3. creates a GitHub release named after the bundle (e.g. `gso-2026-12-09T1418`) with the zip attached, so every version can be downloaded again later
+4. uploads the release folder to your server as `<FTP_PARENT_DIR>/gso-2026-12-09T1418/`
+
+**Set it up in a zine:**
+
+```bash
+mkdir -p .github/workflows
+cp core/templates/github/workflows/release.yml .github/workflows/
+git add .github && git commit -m "Release workflow" && git push
+```
+
+Then in the repository on GitHub, under **Settings → Secrets and variables → Actions**, add:
+
+| Name | Kind | Value |
+|---|---|---|
+| `FTP_USERNAME` | secret | FTP user |
+| `FTP_PASSWORD` | secret | FTP password |
+| `FTP_HOST` | variable (or secret) | server name, e.g. `ftp.example.com` |
+| `FTP_PARENT_DIR` | variable (or secret) | folder that receives each release, e.g. `/sites/gso` |
+| `FTP_PROTOCOL` | variable, optional | `ftp` (default), `ftps` (explicit TLS), `ftps-implicit` or `sftp` |
+| `FTP_PORT` | variable, optional | only if the server uses a non-standard port |
+| `RELEASE_TIMEZONE` | variable, optional | time zone for the timestamp in the release name (default `UTC`), e.g. `America/Vancouver` |
+
+Notes:
+
+- **The zine must point at a zine-cms version that has `scripts/release.mjs`.** Run `git submodule update --remote core` and commit before relying on the workflow.
+- **Prefer `ftps` or `sftp` if your host supports them.** Plain `ftp` sends the password unencrypted.
+- **Each release goes into its own folder;** older ones stay on the server. Point your web server (or a symlink) at the folder you want live, and delete old folders when you no longer need them.
+- **A failed run** shows a red ✗ on the commit and in the Actions tab, with the reason (e.g. which FTP setting is missing). Fix it and use **Re-run jobs**, or run the workflow by hand.
+
 ## Hosting
 
 Cloudflare Pages and Netlify both have free plans and build from a git repository:

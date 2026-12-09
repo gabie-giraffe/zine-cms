@@ -1,0 +1,120 @@
+# Build the zine, publish it as a GitHub release, and upload it to an FTP server
+# whenever something is merged (pushed) to main. Can also be run by hand from the Actions tab.
+#
+# Settings (repository → Settings → Secrets and variables → Actions):
+#
+#   Secrets
+#     FTP_USERNAME        FTP user
+#     FTP_PASSWORD        FTP password
+#
+#   Variables (each may be a secret instead, if you'd rather keep it hidden)
+#     FTP_HOST            server name, e.g. ftp.example.com
+#     FTP_PARENT_DIR      folder on the server that receives each release, e.g. /releases or /home/me/sites/gso
+#     FTP_PROTOCOL        optional: ftp (default), ftps (explicit TLS), ftps-implicit, or sftp
+#     FTP_PORT            optional: only if the server doesn't use the protocol's usual port
+#     RELEASE_TIMEZONE    optional: time zone for the release name's timestamp (default UTC), e.g. America/Vancouver
+#
+# Each run uploads the release folder as <FTP_PARENT_DIR>/<releaseName>-YYYY-MM-DDThhmm/
+# and attaches the same folder, zipped, to a GitHub release of that name.
+
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# One release at a time; a newer merge waits for the current upload to finish.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: write # create the GitHub release
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      TZ: ${{ vars.RELEASE_TIMEZONE || 'UTC' }}
+
+    steps:
+      - name: Check out the zine
+        uses: actions/checkout@v4
+
+      - name: Check out zine-cms (core/)
+        run: |
+          # .gitmodules may use an SSH address (git@github.com:…), which Actions can't use: fetch over HTTPS.
+          git config --global url."https://github.com/".insteadOf "git@github.com:"
+          git submodule update --init --recursive
+          echo "core/ at $(git -C core log -1 --format='%h %s')"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install
+        run: npm ci --no-audit --no-fund
+
+      - name: Build the release
+        id: release
+        run: |
+          npm run release
+          name="$(basename "$(ls -td releases/*/ | head -1)")"
+          test -f "releases/$name.zip"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "### Release \`$name\`" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publish the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NAME: ${{ steps.release.outputs.name }}
+        run: |
+          gh release create "$NAME" "releases/$NAME.zip" \
+            --title "$NAME" \
+            --target "$GITHUB_SHA" \
+            --notes "Built from ${GITHUB_SHA::7}: $(git log -1 --format=%s)"
+
+      - name: Upload to the FTP server
+        env:
+          NAME: ${{ steps.release.outputs.name }}
+          FTP_HOST: ${{ vars.FTP_HOST || secrets.FTP_HOST }}
+          FTP_PORT: ${{ vars.FTP_PORT || secrets.FTP_PORT }}
+          FTP_PROTOCOL: ${{ vars.FTP_PROTOCOL || secrets.FTP_PROTOCOL || 'ftp' }}
+          FTP_PARENT_DIR: ${{ vars.FTP_PARENT_DIR || secrets.FTP_PARENT_DIR }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          LFTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          missing=""
+          for v in FTP_HOST FTP_PARENT_DIR FTP_USERNAME LFTP_PASSWORD; do [ -n "${!v}" ] || missing="$missing $v"; done
+          if [ -n "$missing" ]; then
+            echo "::error::Missing FTP settings:${missing/LFTP_PASSWORD/FTP_PASSWORD}. Add them under Settings → Secrets and variables → Actions."
+            exit 1
+          fi
+
+          sudo apt-get update -qq && sudo apt-get install -y -qq lftp > /dev/null
+
+          case "$FTP_PROTOCOL" in
+            ftp)           url="ftp://$FTP_HOST";    tls="set ftp:ssl-allow no" ;;
+            ftps)          url="ftp://$FTP_HOST";    tls="set ftp:ssl-force yes; set ftp:ssl-protect-data yes" ;;
+            ftps-implicit) url="ftps://$FTP_HOST";   tls="set ftp:ssl-protect-data yes" ;;
+            sftp)          url="sftp://$FTP_HOST";   tls="set sftp:auto-confirm yes" ;;
+            *) echo "::error::FTP_PROTOCOL must be ftp, ftps, ftps-implicit or sftp (got '$FTP_PROTOCOL')"; exit 1 ;;
+          esac
+          [ -n "$FTP_PORT" ] && url="$url:$FTP_PORT"
+          parent="${FTP_PARENT_DIR%/}"
+
+          lftp -c "
+            set cmd:fail-exit yes
+            set net:timeout 30
+            set net:max-retries 3
+            set net:reconnect-interval-base 5
+            $tls
+            open --env-password -u \"$FTP_USERNAME\" \"$url\"
+            mkdir -p -f \"$parent\"
+            mirror --reverse --no-perms --parallel=4 --verbose=1 \"releases/$NAME\" \"$parent/$NAME\"
+          "
+          echo "Uploaded to $parent/$NAME" >> "$GITHUB_STEP_SUMMARY"
