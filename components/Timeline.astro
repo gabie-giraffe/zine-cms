@@ -25,19 +25,21 @@ const first = entries.slice(0, batch);
   <div class="timeline-list" data-list>
     {first.map((e) => <Entry entry={e} timelineBase={base} lang={lang} />)}
   </div>
-  <p class="timeline-empty" data-empty hidden>Nothing in the timeline matches that.</p>
-  <div class="timeline-sentinel" data-sentinel aria-hidden="true"></div>
-  <p class="timeline-status" data-status aria-live="polite"></p>
-  <a class="to-latest" href={base} data-to-latest aria-label="Back to the latest entry"><span aria-hidden="true">↑</span> Latest</a>
-  {
-    entries.length > batch && (
-      <noscript>
-        <p class="timeline-status">
-          <a href="/archive/">See every entry in the index →</a>
-        </p>
-      </noscript>
-    )
-  }
+  <div class="timeline-tail" data-timeline-tail>
+    <p class="timeline-empty" data-empty hidden>Nothing in the timeline matches that.</p>
+    <div class="timeline-sentinel" data-sentinel aria-hidden="true"></div>
+    <p class="timeline-status" data-status aria-live="polite"></p>
+    <a class="to-latest" href={base} data-to-latest aria-label="Back to the latest entry"><span aria-hidden="true">↑</span> Latest</a>
+    {
+      entries.length > batch && (
+        <noscript>
+          <p class="timeline-status">
+            <a href="/archive/">See every entry in the index →</a>
+          </p>
+        </noscript>
+      )
+    }
+  </div>
 </section>
 
 <script>

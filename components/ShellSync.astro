@@ -2,7 +2,8 @@
 // Keeps the sticky header and footer in tune with the page:
 //  - measures their heights (--header-h / --footer-h) so anchors and the filter bar sit clear of them
 //  - on the timeline: the header takes the look of the entry under it (the highest visible one),
-//    the footer the look of the entry above it (the lowest visible one)
+//    the footer the look of the entry above it (the lowest visible one, or the last entry once you reach the end),
+//    and the space after the last entry continues that entry's look
 //  - on a page with a single entry (a permalink): both take that entry's look, and so does the rest of the
 //    page around it (<main>: the Related block and the "See this in the timeline" link), like the footer
 //  - elsewhere: the theme's shell look
@@ -111,16 +112,20 @@
   }
 
   const timeline = document.querySelector<HTMLElement>('[data-timeline]');
+  const tail = document.querySelector<HTMLElement>('[data-timeline-tail]');
   const entries = () => Array.from(document.querySelectorAll<HTMLElement>('article.entry'));
 
-  // The entry crossing a horizontal line at y (viewport coordinates), if any.
+  // The entry at a horizontal line at y (viewport coordinates): the one crossing it, or else the nearest one
+  // above it (e.g. when the line is in the space after the last entry). null when no entry is above the line.
   function entryAt(y: number, list: HTMLElement[]) {
+    let above: HTMLElement | null = null;
     for (const a of list) {
       const r = a.getBoundingClientRect();
-      if (r.top <= y && r.bottom > y) return a;
       if (r.top > y) break; // entries are in page order
+      above = a;
+      if (r.bottom > y) break;
     }
-    return null;
+    return above;
   }
 
   function update() {
@@ -132,6 +137,9 @@
       const f = entryAt(bottom, list);
       apply(header, h ? lookOf(h) : null);
       apply(footer, f ? lookOf(f) : null);
+      // The space after the last entry ("— the beginning —", loading) continues that entry's look.
+      const last = list[list.length - 1];
+      apply(tail, last ? lookOf(last) : null);
     } else if (list.length === 1) {
       const look = lookOf(list[0]);
       apply(header, look);

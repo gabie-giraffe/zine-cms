@@ -259,6 +259,26 @@ main {
 .timeline-sentinel {
   height: 1px;
 }
+/* On the timeline page the timeline (and its tail) fills the space down to the footer */
+main:has(> [data-timeline]) {
+  display: flex;
+  flex-direction: column;
+}
+.timeline {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+/* After the last entry: takes that entry's look (ShellSync), so the end of the timeline flows into the footer */
+.timeline-tail {
+  background-color: var(--shell-bg);
+  color: var(--shell-fg);
+  flex: 1 0 auto;
+}
+.timeline-tail .timeline-status,
+.timeline-tail .timeline-empty {
+  color: var(--shell-muted);
+}
 
 /* Related entries under a permalink (they take the entry's look, like the footer) */
 .related {
