@@ -3,7 +3,8 @@
 //  - measures their heights (--header-h / --footer-h) so anchors and the filter bar sit clear of them
 //  - on the timeline: the header takes the look of the entry under it (the highest visible one),
 //    the footer the look of the entry above it (the lowest visible one)
-//  - on a page with a single entry (a permalink): both take that entry's look
+//  - on a page with a single entry (a permalink): both take that entry's look, and so does the rest of the
+//    page around it (<main>: the Related block and the "See this in the timeline" link), like the footer
 //  - elsewhere: the theme's shell look
 // "The look" = the entry's colours (layout + its per-post `theme:` overrides) and background texture,
 // applied by overriding the --shell-* variables on the header/footer, so theme styles for the shell keep working.
@@ -15,6 +16,7 @@
   const root = document.documentElement;
   const header = document.querySelector<HTMLElement>('.shell-header');
   const footer = document.querySelector<HTMLElement>('.shell-footer');
+  const main = document.querySelector<HTMLElement>('main');
 
   // ---- heights ----
   const measure = () => {
@@ -134,6 +136,7 @@
       const look = lookOf(list[0]);
       apply(header, look);
       apply(footer, look);
+      apply(main, look);
     }
   }
 

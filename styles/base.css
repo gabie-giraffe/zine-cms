@@ -125,6 +125,9 @@ a {
 }
 main {
   flex: 1 0 auto;
+  /* Same as the body unless ShellSync gives it an entry's look (on an entry's own page). */
+  background-color: var(--shell-bg);
+  color: var(--shell-fg);
 }
 
 /* Footer: one compact line (wraps on narrow screens) */
@@ -257,10 +260,11 @@ main {
   height: 1px;
 }
 
-/* Related entries under a permalink */
+/* Related entries under a permalink (they take the entry's look, like the footer) */
 .related {
   max-width: var(--measure);
-  margin: 3rem auto 0;
+  margin: 0 auto;
+  padding-top: 3rem;
   padding: 0 var(--gutter);
 }
 .related h2 {
