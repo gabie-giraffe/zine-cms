@@ -1,0 +1,31 @@
+---
+// The events calendar (only when the zine sets `events`). Address: `events.path`, default /calendar/.
+import ZineLayout from '../layouts/ZineLayout.astro';
+import EventCalendar from '../components/EventCalendar.astro';
+import { getEvents } from '../lib/events';
+import site from '@zine/site/zine.config.mjs';
+
+const cfg = site.events ?? {};
+const events = await getEvents(cfg);
+const title = cfg.title ?? 'Events';
+const ics = cfg.ics !== false;
+---
+
+<ZineLayout title={title} description={cfg.intro ?? `Upcoming and past events from ${site.name}.`}>
+  <div class="page page-wide events-page">
+    <h1>{title}</h1>
+    {
+      (cfg.intro || ics) && (
+        <p class="events-intro">
+          {cfg.intro}
+          {ics && (
+            <a class="events-subscribe" href="/events.ics">
+              Subscribe (.ics)
+            </a>
+          )}
+        </p>
+      )
+    }
+    <EventCalendar events={events} lang={site.lang} timeZone={cfg.timeZone} weekStart={cfg.weekStart} />
+  </div>
+</ZineLayout>

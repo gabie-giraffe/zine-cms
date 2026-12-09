@@ -121,3 +121,39 @@
   color: inherit;
   padding: 0 0.15em;
 }
+
+/* Event details (entries with `event:`) */
+.entry-event {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.9rem;
+  margin: -0.5rem 0 1.75rem;
+  padding: 0.7rem 0.9rem;
+  border-left: 3px solid var(--e-accent);
+  background: color-mix(in srgb, var(--e-fg) 6%, transparent);
+  font-size: 0.95rem;
+}
+.entry-event-label {
+  font-family: var(--shell-mono);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--e-accent);
+}
+.entry-event time {
+  font-weight: 600;
+}
+.entry-event-where {
+  opacity: 0.85;
+}
+.entry-event-cal {
+  margin-left: auto;
+  font-family: var(--shell-mono);
+  font-size: 0.8rem;
+  color: var(--e-accent);
+  text-decoration: none;
+}
+.entry-event-cal:hover {
+  text-decoration: underline;
+}

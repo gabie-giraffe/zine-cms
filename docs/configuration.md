@@ -20,6 +20,7 @@ export default {
   indexable: true,
   defaultCover: undefined,
   forbidTags: ['private'],
+  events: undefined,
 };
 ```
 
@@ -39,6 +40,7 @@ export default {
 | `defaultCover` | | none | Social preview image for pages without their own `cover`, e.g. `'/og.png'` from `public/` |
 | `releaseName` | | none | Short name used by `npm run release`, e.g. `'gso'` → `releases/gso-2026-12-09T0801.zip` |
 | `forbidTags` | | `[]` | If any note in `content/` carries one of these tags, the sync stops and publishes nothing |
+| `events` | | none | Turns on the events calendar (`/calendar/` and `/events.ics`), e.g. `{ timeZone: 'America/Vancouver' }`. See [Events and the calendar](events.md) |
 
 You can export more things from this file for your own pages to use. The hypnotherapy zine, for example, exports a `booking` object:
 

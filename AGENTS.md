@@ -33,30 +33,31 @@ Ask before creating anything. Group the questions into a few rounds rather than 
    - **(a) The timeline is the home page** (default).
    - **(b) A custom landing page**, with the timeline at e.g. `/blog/` (`timelineBase: '/blog/'`, plus `src/pages/index.astro`). Professional sites usually want (b).
 10. **Gallery:** should the zine have an art/photo gallery at `/gallery/`?
-11. **Pages:** which standalone pages it needs. Suggest About, Content usage policy and Privacy as a base. Then add what fits the purpose: Services/FAQ/Disclaimer for a practice, Consent & age policy for adult content, Now, Contact…
-12. **Navigation:** which links go in the header, in order.
-13. **Custom pages or features** beyond the built-ins (a booking button, a landing page, a newsletter link…).
+11. **Events:** will the zine announce events (meetups, workshops, shows)? If yes, turn on the events calendar (`events` in `src/zine.config.mjs`, see `docs/events.md`): ask for the time zone, the calendar's label in the nav, and a default place for events without one. Add the calendar to `nav`.
+12. **Pages:** which standalone pages it needs. Suggest About, Content usage policy and Privacy as a base. Then add what fits the purpose: Services/FAQ/Disclaimer for a practice, Consent & age policy for adult content, Now, Contact…
+13. **Navigation:** which links go in the header, in order.
+14. **Custom pages or features** beyond the built-ins (a booking button, a landing page, a newsletter link…).
 
 ### Audience and privacy
 
-14. **Adult content?** If yes, the zine gets `adult: true` (18+ gate and adult rating meta). Consider suggesting `indexable: false`.
-15. **Search engines:** should it be indexed (`indexable`)?
-16. **Must it stay unlinked** from the user's other zines or identities? If yes:
+15. **Adult content?** If yes, the zine gets `adult: true` (18+ gate and adult rating meta). Consider suggesting `indexable: false`.
+16. **Search engines:** should it be indexed (`indexable`)?
+17. **Must it stay unlinked** from the user's other zines or identities? If yes:
     - leave `social: []` empty
     - never mention their other names, sites or people anywhere in the zine
     - follow "Keeping a zine unlinked" in `docs/deploying.md`: separate git identity and hosting, and either no submodule URL under their main account or a private repo
-17. **Forbidden tags:** tags that must never publish, e.g. `private`, or `client` for a practice. These go in `forbidTags`.
-18. **Social links** for the footer (`rel="me"`), if the zine may be linked to them.
+18. **Forbidden tags:** tags that must never publish, e.g. `private`, or `client` for a practice. These go in `forbidTags`.
+19. **Social links** for the footer (`rel="me"`), if the zine may be linked to them.
 
 ### Look and feel
 
-19. **Mood:** ask for three to five words for the feel, e.g. "handmade, loud, playful", "calm, warm, trustworthy", "dark, velvety, mysterious".
-20. **References:** zines, magazines, sites, album covers or artists whose look they like. Describe the qualities you take from each (palette, texture, typography), and don't copy any one design.
-21. **Light, dark, or both?** Should the zine allow only light layouts, only dark ones, or a mix? This decides which layouts the theme offers.
-22. **Colour palette:** colours they love or must avoid, or brand colours. Offer two or three palette proposals (background, text, muted, accent) if they have none.
-23. **Typography:** the feel of the type. Editorial serif, bold grotesque, typewriter mono, handwritten, elegant didone… Ask whether system fonts are fine or whether they have web fonts (self-hosted in `public/fonts/`).
-24. **Logo treatment:** the zine name as plain text, a styled wordmark (e.g. tilted label, italic didone), or an image logo they'll supply.
-25. **Post layouts:** how many visual styles a post can choose from, and what they are. Propose three to six named layouts that fit the mood. For example:
+20. **Mood:** ask for three to five words for the feel, e.g. "handmade, loud, playful", "calm, warm, trustworthy", "dark, velvety, mysterious".
+21. **References:** zines, magazines, sites, album covers or artists whose look they like. Describe the qualities you take from each (palette, texture, typography), and don't copy any one design.
+22. **Light, dark, or both?** Should the zine allow only light layouts, only dark ones, or a mix? This decides which layouts the theme offers.
+23. **Colour palette:** colours they love or must avoid, or brand colours. Offer two or three palette proposals (background, text, muted, accent) if they have none.
+24. **Typography:** the feel of the type. Editorial serif, bold grotesque, typewriter mono, handwritten, elegant didone… Ask whether system fonts are fine or whether they have web fonts (self-hosted in `public/fonts/`).
+25. **Logo treatment:** the zine name as plain text, a styled wordmark (e.g. tilted label, italic didone), or an image logo they'll supply.
+26. **Post layouts:** how many visual styles a post can choose from, and what they are. Propose three to six named layouts that fit the mood. For example:
     - **editorial:** big serif, drop cap
     - **riso:** paper grain, two inks
     - **neon:** dark with a glow
@@ -65,7 +66,7 @@ Ask before creating anything. Group the questions into a few rounds rather than 
     - **noir, velvet, smoke, ember:** dark variants
 
     Choose the default layout.
-26. **Per-post overrides:** may a single post change its `background`, `text`, `accent` and/or `font`? Allow none or only `accent` to keep the look consistent (e.g. dark-only); allow all for maximum freedom.
+27. **Per-post overrides:** may a single post change its `background`, `text`, `accent` and/or `font`? Allow none or only `accent` to keep the look consistent (e.g. dark-only); allow all for maximum freedom.
 
 Before writing anything, summarise the answers back as a short spec and get the user's OK.
 
@@ -79,7 +80,7 @@ git submodule add https://github.com/<owner>/zine-cms.git core
 
 - Use the **HTTPS** URL of zine-cms, so hosts like Cloudflare Pages and Netlify can fetch it.
 - Ask the user for the URL if you don't know it.
-- For a zine that must stay unlinked, follow the user's answer to question 16 instead: a fork under that zine's account, or a plain copy of zine-cms in `core/` without a submodule.
+- For a zine that must stay unlinked, follow the user's answer to question 17 instead: a fork under that zine's account, or a plain copy of zine-cms in `core/` without a submodule.
 
 ## 3. Write the zine's files
 
@@ -91,7 +92,7 @@ Use the templates in `docs/getting-started.md` for:
 - `.gitignore`: add `releases/`.
 - `public/robots.txt`
 
-**`src/zine.config.mjs`:** fill in every option from the interview, including `releaseName`, `timelineBase`, `gallery`, `adult`, `indexable`, `forbidTags`, `nav` and `social`. Options are listed in `docs/configuration.md`.
+**`src/zine.config.mjs`:** fill in every option from the interview, including `releaseName`, `timelineBase`, `gallery`, `adult`, `indexable`, `forbidTags`, `nav`, `social` and `events`. Options are listed in `docs/configuration.md`.
 
 **`public/favicon.svg`:** a simple SVG in the theme's colours, e.g. the zine's initial or a motif. Don't use the user's other zines' favicons.
 
@@ -110,9 +111,9 @@ content/Gallery/           (only if gallery: true)
 - Legal-ish pages (content usage, disclaimer, privacy) must say they aren't legal advice and need review.
 - Give each page an `order:` so footer links appear in a sensible order.
 
-**Sample post:** one `content/Posts/<YYYY>/<MM>/<YYYY-MM-DD> Welcome.md` with a `title:`, `summary:` and the default layout. Label it as a sample to replace. Add one more sample per extra layout only if the user wants to preview them.
+**Sample post:** one `content/Posts/<YYYY>/<MM>/<YYYY-MM-DD> Welcome.md` with a `title:`, `summary:` and the default layout. Label it as a sample to replace. Add one more sample per extra layout only if the user wants to preview them. If the events calendar is on, add one sample event post with an `event:` (see `docs/events.md`).
 
-**Custom pages:** add any from question 13 in `src/pages/`, wrapped in `ZineLayout` (see `docs/pages-and-routes.md`).
+**Custom pages:** add any from question 14 in `src/pages/`, wrapped in `ZineLayout` (see `docs/pages-and-routes.md`).
 - A landing page at `src/pages/index.astro` needs `timelineBase` set to another path.
 - Put the landing page's styles in `theme/theme.css`.
 
@@ -128,7 +129,7 @@ cp -r core/theme theme
 - `name`: e.g. `<zine>-theme`
 - `layouts`: exactly the agreed layout names
 - `defaultLayout`
-- `overrides`: per question 26
+- `overrides`: per question 27
 
 **`theme/theme.css`**, following `docs/themes.md`:
 
@@ -160,6 +161,7 @@ Then preview with `npm run dev` or `npm run preview`. If you can take screenshot
 - desktop width (about 1280px) and phone width (375px): no horizontal scrolling, text readable
 - each layout, by temporarily setting the sample post's `layout:` (put it back afterwards)
 - for `adult: true`: the age gate appears and remembers the answer
+- for `events`: the calendar page, an event entry's when/where line, and `/events.ics`
 - for an unlinked zine: search the whole zine (outside `core/` and `node_modules/`) for the user's other names, sites and people. There must be no matches.
 
 ## 6. Write the zine's README and report

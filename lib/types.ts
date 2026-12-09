@@ -28,6 +28,26 @@ export interface SiteConfig {
   releaseName?: string;
   /** The content sync stops if a note carries one of these tags. */
   forbidTags?: string[];
+  /** Turns on the events calendar: posts with an `event:` appear at `/calendar/` and in `/events.ics`. */
+  events?: EventsConfig;
+}
+
+/** The optional events calendar module. */
+export interface EventsConfig {
+  /** Time zone of the times written in posts, e.g. "America/Vancouver". Decides "today" and the .ics times. Default "UTC". */
+  timeZone?: string;
+  /** Address of the calendar page. Default "/calendar/". */
+  path?: string;
+  /** Calendar page heading and browser title. Default "Events". */
+  title?: string;
+  /** A short line under the heading. Markdown isn't supported; plain text. */
+  intro?: string;
+  /** Shown for events without `where:`. Default: nothing. */
+  defaultWhere?: string;
+  /** Publish /events.ics so visitors can subscribe in a calendar app. Default true. */
+  ics?: boolean;
+  /** First day of the week in the month grid: 0 = Sunday (default), 1 = Monday. */
+  weekStart?: 0 | 1;
 }
 
 /** A theme's settings, in theme/theme.config.mjs. */

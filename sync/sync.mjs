@@ -15,13 +15,14 @@
  * Media is copied only when a note embeds it, and only from inside content/.
  * Links to notes that aren't in content/ become plain text.
  * Only known frontmatter keys are kept, so vault fields like `related` or `ingested` stay out.
+ * A post's `event:` is normalized to { start, end?, where? } with dates and times kept exactly as written.
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import YAML from 'yaml';
 
 const SECTIONS = [
-  { dir: 'Posts', out: 'entries', url: (s) => `/entry/${s}/`, keys: ['title', 'created', 'updated', 'tags', 'summary', 'layout', 'theme', 'cover', 'draft'] },
+  { dir: 'Posts', out: 'entries', url: (s) => `/entry/${s}/`, keys: ['title', 'created', 'updated', 'tags', 'summary', 'layout', 'theme', 'cover', 'draft', 'event'] },
   { dir: 'Gallery', out: 'gallery', url: (s) => `/gallery/#${s}`, keys: ['title', 'created', 'image', 'alt', 'medium', 'description', 'tags'] },
   { dir: 'Pages', out: 'pages', url: (s) => `/${s}/`, keys: ['title', 'description', 'order', 'footer'] },
 ];
@@ -151,6 +152,13 @@ export function runSync({ root, contentDir = 'content', forbidTags = [], maxMedi
     fm.title = n.title;
     if (n.created && n.sec.dir !== 'Pages') fm.created = n.created;
     for (const k of ['created', 'updated']) if (fm[k]) fm[k] = asWrittenDate(fm[k]);
+    if (fm.event !== undefined) {
+      const ev = normEvent(fm.event);
+      if (typeof ev === 'string') {
+        warn(`${rel(n.file)}: ${ev} The post was published without its event.`);
+        delete fm.event;
+      } else fm.event = ev;
+    }
     if (n.sec.dir !== 'Pages' && !fm.created) {
       fm.created = fs.statSync(n.file).mtime.toISOString().slice(0, 10);
       warn(`${rel(n.file)}: no \`created\` date, used the file date ${fm.created}`);
@@ -325,6 +333,36 @@ function asWrittenDate(v) {
   const s = String(v).trim();
   const m = s.match(/^(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2})(:\d{2})?$/);
   return m ? `${m[1]}T${m[2]}${m[3] ?? ':00'}Z` : s;
+}
+
+/**
+ * `event:` → { start, end?, where? }. Accepts `event: 2027-01-14 18:30` as shorthand for `event: { start: … }`.
+ * start: "YYYY-MM-DD" or "YYYY-MM-DDTHH:MM". end: a time ("21:00", same day) or a date/date-time.
+ * Times are wall-clock times in the zine's `events.timeZone`; nothing is converted.
+ * Returns an error message (string) when the value can't be read.
+ */
+function normEvent(v) {
+  const raw = v instanceof Date || typeof v !== 'object' || v === null ? { start: v } : v;
+  const at = (x) => {
+    if (x === undefined || x === null || x === '') return undefined;
+    if (x instanceof Date) return x.toISOString().slice(0, 16).replace(/T00:00$/, '');
+    const s = String(x).trim();
+    let m = s.match(/^(\d{4}-\d{2}-\d{2})(?:[T ]+(\d{1,2}):(\d{2})(?::\d{2})?)?$/);
+    if (m) return m[2] ? `${m[1]}T${m[2].padStart(2, '0')}:${m[3]}` : m[1];
+    m = s.match(/^(\d{1,2}):(\d{2})$/);
+    if (m) return `T${m[1].padStart(2, '0')}:${m[2]}`;
+    return null;
+  };
+  const start = at(raw.start ?? raw.date);
+  if (!start || start.startsWith('T')) return `\`event.start\` must be a date like 2027-01-14 or 2027-01-14 18:30 (got "${raw.start ?? raw.date ?? ''}").`;
+  let end = at(raw.end);
+  if (end === null) return `\`event.end\` must be a time like 21:00 or a date-time (got "${raw.end}").`;
+  if (end?.startsWith('T')) end = start.slice(0, 10) + end;
+  if (end && end < start) return `\`event.end\` (${end}) is before \`event.start\` (${start}).`;
+  const ev = { start };
+  if (end) ev.end = end;
+  if (raw.where) ev.where = String(raw.where).trim();
+  return ev;
 }
 
 function isoDay(v) {

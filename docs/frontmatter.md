@@ -27,6 +27,7 @@ Only the fields below are used. Any other field (e.g. Obsidian's `related`, `ing
 | `draft` | true/false | `false` | `true` shows the entry in `npm run dev` only |
 | `publish` | true/false | `true` | `false` keeps the note out of the site entirely |
 | `aliases` | list | none | Extra names that `[[links]]` can use to point at this entry |
+| `event` | object | none | Makes the post an event: `start`, optional `end` and `where`. See [Events and the calendar](events.md) |
 
 Example:
 

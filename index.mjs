@@ -8,6 +8,7 @@
 //  - syncs content/ → .zine/content + public/media on `astro dev` / `astro build` (and on every change in dev)
 //  - points `@zine/site` at the zine's src/ and `@zine/theme` at its theme/ (or the default theme here)
 //  - adds the blog routes, unless the zine has its own file for that route in src/pages/
+//  - adds the events calendar and /events.ics when the zine sets `events`
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -72,6 +73,12 @@ export default function zine(site) {
           ['/rss.xml', 'rss.xml.ts'],
           ['/timeline.json', 'timeline.json.ts'],
           ...(site.gallery ? [['/gallery', 'gallery.astro']] : []),
+          ...(site.events
+            ? [
+                [(site.events.path ?? '/calendar/').replace(/(.)\/$/, '$1'), 'calendar.astro'],
+                ...(site.events.ics === false ? [] : [['/events.ics', 'events.ics.ts']]),
+              ]
+            : []),
         ];
         for (const [pattern, file] of routes) {
           if (hasOwnPage(root, pattern)) {

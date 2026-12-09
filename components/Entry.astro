@@ -3,6 +3,7 @@
 // its optional `theme` overrides colours and font for that entry only.
 import { render } from 'astro:content';
 import { formatDate, isoDay, type Entry } from '../lib/entries';
+import EventMeta from './EventMeta.astro';
 
 interface Props {
   entry: Entry;
@@ -32,6 +33,7 @@ const H = `h${headingLevel}`;
       <H class="entry-title"><a href={`/entry/${entry.id}/`}>{d.title}</a></H>
       {d.draft && <span class="entry-draft">draft</span>}
     </header>
+    {d.event && <EventMeta entry={entry} lang={lang} />}
     <div class="entry-body">
       <Content />
     </div>

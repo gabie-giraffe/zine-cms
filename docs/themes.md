@@ -147,6 +147,7 @@ article.entry.layout-<name>       background, padding
     header.entry-head
       time                        date
       .entry-title > a            title
+    p.entry-event                 when/where line, for posts with `event:` (.entry-event-label, time, .entry-event-where, .entry-event-cal)
     .entry-body                   the post: p, h2, img, video, audio, blockquote, pre, table, mark, .embed (iframes)
     footer.entry-tags > a         #tags
 ```
@@ -156,6 +157,24 @@ To change the column width for one layout: `.layout-wide .entry-inner { max-widt
 ### How per-post overrides work
 
 A post's `theme:` values are applied as inline variables on its article: `background` sets `--e-bg`, `text` sets `--e-fg`, `accent` sets `--e-accent`, `font` sets `--e-font`. They override the layout's values, which is why layout rules should use the variables.
+
+## The events calendar
+
+If the zine turns on `events`, the calendar page uses these classes (styles in `core/styles/events.css`, all built on `--shell-*`):
+
+```
+.events-page .events-intro .events-subscribe
+.cal > .cal-month > .cal-head (h2, .cal-nav button)
+     > .cal-grid > .cal-dow, .cal-day(.is-out, .is-today) > .cal-num, a.cal-event[data-layout] > time
+.ev-section > ul.ev-list > li.ev-item[data-layout] > .ev-date (span, b), h3, .ev-meta, .ev-summary
+details.ev-past > summary, .ev-list   .ev-empty
+```
+
+`.cal-event` takes its colour from `--ev` (default `--shell-accent`). Set it per layout to colour events by their post's look:
+
+```css
+.cal-event[data-layout='riso'] { --ev: #ff4f79; }
+```
 
 ## Good practice
 

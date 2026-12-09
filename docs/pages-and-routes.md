@@ -13,6 +13,8 @@
 | `/archive/` | Index: search form, topics, every entry by year. Works without JavaScript |
 | `/<page>/` | A page from `content/Pages` |
 | `/gallery/` | Gallery grid with lightbox (if `gallery: true`) |
+| `/calendar/` | Events calendar: month grid, upcoming and past events (if `events` is set; address from `events.path`). See [Events and the calendar](events.md) |
+| `/events.ics` | The events as a calendar subscription feed (if `events` is set and `events.ics` isn't `false`) |
 | `/rss.xml` | RSS feed |
 | `/sitemap-index.xml` | Sitemap (from `@astrojs/sitemap`) |
 | `/timeline.json`, `/fragment/<slug>/` | Used by the timeline while scrolling; not for visitors |
@@ -98,6 +100,7 @@ const latest = entries.slice(0, 3);
 | `Related` | `items`, `lang`, `title` |
 | `ArchiveIndex` | `entries`, `base`, `lang` |
 | `Gallery` | `items` (from `getCollection('gallery')`), `lang` |
+| `EventCalendar` | `events` (from `getEvents()` in `zine-cms/lib/events`), `lang`, `timeZone`, `weekStart` |
 
 Pages from `content/Pages` are available with `getCollection('pages')` from `astro:content`.
 

@@ -46,6 +46,14 @@ const overrides = z
     }
   });
 
+// Normalized by the sync: start "YYYY-MM-DD" or "YYYY-MM-DDTHH:MM", end likewise (same format), where free text.
+// Astro's YAML reader turns an unquoted 2027-01-14 back into a Date, so accept that too (as UTC wall time).
+const when = z.preprocess(
+  (v) => (v instanceof Date ? v.toISOString().slice(0, 16).replace(/T00:00$/, '') : v),
+  z.string().regex(/^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2})?$/),
+);
+const event = z.object({ start: when, end: when.optional(), where: z.string().optional() }).optional();
+
 export const collections = {
   entries: defineCollection({
     loader: glob({ pattern: '**/*.{md,mdx}', base: './.zine/content/entries' }),
@@ -59,6 +67,7 @@ export const collections = {
       theme: overrides,
       cover: z.string().optional(),
       draft: z.boolean().default(false),
+      event,
     }),
   }),
   gallery: defineCollection({

@@ -1,6 +1,6 @@
 # zine-cms
 
-The engine for zine-style timeline blogs on [Astro](https://astro.build). A zine brings its own content, theme and settings; zine-cms provides the infinite-scroll timeline, entry pages, filters, index, gallery, RSS, the 18+ gate, and a sync that turns Obsidian-style markdown into pages.
+The engine for zine-style timeline blogs on [Astro](https://astro.build). A zine brings its own content, theme and settings; zine-cms provides the infinite-scroll timeline, entry pages, filters, index, gallery, RSS, the 18+ gate, an optional events calendar, and a sync that turns Obsidian-style markdown into pages.
 
 ```
 my-zine/
@@ -26,6 +26,7 @@ npm run sync -- --dry    # list what would publish
 - [Configuration](docs/configuration.md): `src/zine.config.mjs`
 - [Themes](docs/themes.md): how themes work and how to make one
 - [Pages and routes](docs/pages-and-routes.md): built-in routes, custom pages, helpers
+- [Events and the calendar](docs/events.md): event posts, the optional calendar and `.ics` feed
 - [Deploying and updating](docs/deploying.md): hosting, the core as a git submodule
 
 ## Using an AI agent
