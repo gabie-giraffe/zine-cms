@@ -25,7 +25,7 @@ Ask before creating anything. Group the questions into a few rounds rather than 
 5. **Language:** `lang` code (`en`, `fr`, `es`…). For a zine written in French by a woman, use feminine agreement in any text you write as her.
 6. **Author:** the name in the footer copyright. It's often different from the zine name, or a persona.
 7. **Folder and repository:** where to create it, and its folder name. Existing zines use `zine_<name>/` next to `zine-cms/`.
-8. **Release name:** a short prefix for `npm run release` bundles, e.g. `gso` for "Gabie Stands Out". Suggest the initials.
+8. **Release name:** a short prefix for `npm run release` bundles, e.g. `sfg` for "Señior Felino Grande". Suggest the initials.
 
 ### Structure
 
