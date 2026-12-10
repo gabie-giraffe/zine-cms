@@ -10,7 +10,7 @@
 #   Variables (each may be a secret instead, if you'd rather keep it hidden)
 #     FTP_HOST            server name, e.g. ftp.example.com
 #     FTP_PARENT_DIR      folder on the server that receives each release, e.g. /releases or /home/me/sites/gso
-#     FTP_PROTOCOL        optional: ftp (default), ftps (explicit TLS), ftps-implicit, or sftp
+#     FTP_PROTOCOL        optional: ftps (default, explicit TLS), ftps-implicit, or sftp. Plain FTP isn't supported
 #     FTP_PORT            optional: only if the server doesn't use the protocol's usual port
 #     RELEASE_TIMEZONE    optional: time zone for the release name's timestamp (default UTC), e.g. America/Vancouver
 #
@@ -83,7 +83,7 @@ jobs:
           NAME: ${{ steps.release.outputs.name }}
           FTP_HOST: ${{ vars.FTP_HOST || secrets.FTP_HOST }}
           FTP_PORT: ${{ vars.FTP_PORT || secrets.FTP_PORT }}
-          FTP_PROTOCOL: ${{ vars.FTP_PROTOCOL || secrets.FTP_PROTOCOL || 'ftp' }}
+          FTP_PROTOCOL: ${{ vars.FTP_PROTOCOL || secrets.FTP_PROTOCOL || 'ftps' }}
           FTP_PARENT_DIR: ${{ vars.FTP_PARENT_DIR || secrets.FTP_PARENT_DIR }}
           FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
           LFTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
@@ -98,11 +98,11 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq lftp > /dev/null
 
           case "$FTP_PROTOCOL" in
-            ftp)           url="ftp://$FTP_HOST";    tls="set ftp:ssl-allow no" ;;
             ftps)          url="ftp://$FTP_HOST";    tls="set ftp:ssl-force yes; set ftp:ssl-protect-data yes" ;;
             ftps-implicit) url="ftps://$FTP_HOST";   tls="set ftp:ssl-protect-data yes" ;;
             sftp)          url="sftp://$FTP_HOST";   tls="set sftp:auto-confirm yes" ;;
-            *) echo "::error::FTP_PROTOCOL must be ftp, ftps, ftps-implicit or sftp (got '$FTP_PROTOCOL')"; exit 1 ;;
+            ftp) echo "::error::Plain FTP isn't supported: it sends the password unencrypted. Use ftps, ftps-implicit or sftp."; exit 1 ;;
+            *) echo "::error::FTP_PROTOCOL must be ftps, ftps-implicit or sftp (got '$FTP_PROTOCOL')"; exit 1 ;;
           esac
           [ -n "$FTP_PORT" ] && url="$url:$FTP_PORT"
           parent="${FTP_PARENT_DIR%/}"

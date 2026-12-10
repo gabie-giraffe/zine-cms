@@ -55,14 +55,14 @@ Then in the repository on GitHub, under **Settings → Secrets and variables →
 | `FTP_PASSWORD` | secret | FTP password |
 | `FTP_HOST` | variable (or secret) | server name, e.g. `ftp.example.com` |
 | `FTP_PARENT_DIR` | variable (or secret) | folder that receives each release, e.g. `/sites/gso` |
-| `FTP_PROTOCOL` | variable, optional | `ftp` (default), `ftps` (explicit TLS), `ftps-implicit` or `sftp` |
+| `FTP_PROTOCOL` | variable, optional | `ftps` (default, explicit TLS), `ftps-implicit` or `sftp` |
 | `FTP_PORT` | variable, optional | only if the server uses a non-standard port |
 | `RELEASE_TIMEZONE` | variable, optional | time zone for the timestamp in the release name (default `UTC`), e.g. `America/Vancouver` |
 
 Notes:
 
 - **The zine must point at a zine-cms version that has `scripts/release.mjs`.** Run `git submodule update --remote core` and commit before relying on the workflow.
-- **Prefer `ftps` or `sftp` if your host supports them.** Plain `ftp` sends the password unencrypted.
+- **Plain FTP isn't supported,** because it sends the password unencrypted. Your host needs FTPS (FTP over TLS) or SFTP; most hosting panels offer at least one.
 - **Each release goes into its own folder;** older ones stay on the server. Point your web server (or a symlink) at the folder you want live, and delete old folders when you no longer need them.
 - **A failed run** shows a red ✗ on the commit and in the Actions tab, with the reason (e.g. which FTP setting is missing). Fix it and use **Re-run jobs**, or run the workflow by hand.
 
