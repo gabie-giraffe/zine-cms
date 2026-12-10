@@ -2,7 +2,7 @@
 // One timeline entry. The entry's `layout` picks its visual world (styles/layouts.css);
 // its optional `theme` overrides colours and font for that entry only.
 import { render } from 'astro:content';
-import { formatDate, isoDay, type Entry } from '../lib/entries';
+import { formatDate, isoDay, themeStyle, type Entry } from '../lib/entries';
 import EventMeta from './EventMeta.astro';
 
 interface Props {
@@ -15,18 +15,11 @@ interface Props {
 const { entry, timelineBase = '/', lang = 'en', headingLevel = 2 } = Astro.props;
 const { Content } = await render(entry);
 const d = entry.data;
-const vars = [
-  d.theme?.background && `--e-bg:${d.theme.background}`,
-  d.theme?.text && `--e-fg:${d.theme.text}`,
-  d.theme?.accent && `--e-accent:${d.theme.accent}`,
-  d.theme?.font && `--e-font:${d.theme.font}`,
-]
-  .filter(Boolean)
-  .join(';');
+const vars = themeStyle(d.theme);
 const H = `h${headingLevel}`;
 ---
 
-<article id={entry.id} class={`entry layout-${d.layout}`} style={vars || undefined} data-slug={entry.id}>
+<article id={entry.id} class={`entry layout-${d.layout}`} style={vars} data-slug={entry.id}>
   <div class="entry-inner">
     <header class="entry-head">
       <time datetime={isoDay(d.created)}>{formatDate(d.created, lang)}</time>

@@ -66,8 +66,22 @@ cover: "[[kiln photo.jpg]]"
 | `description` | text | the zine's tagline | Description for search engines and link previews |
 | `order` | number | `100` | Position in the footer links (lowest first) |
 | `footer` | true/false | `true` | `false` keeps the page out of the footer (it's still reachable at its address) |
+| `layout` | text | none (the shell look) | Renders the page in one of the theme's layouts, like a post. Must be one of the theme's `layouts`, or the build fails. The header and footer take the page's look |
+| `theme` | object | none | Per-page overrides: `background`, `text`, `accent`, `font`, limited to the theme's `overrides`. A page with `theme:` but no `layout:` uses the theme's default layout |
 | `slug` | text | file name without timestamp | Fixes the address: `about.md` → `/about/` |
 | `publish` | true/false | `true` | `false` hides the page |
+
+Example: an About page in the same style as your announcements:
+
+```yaml
+---
+title: About
+order: 10
+layout: velvet
+theme:
+  accent: "#ffb000"
+---
+```
 
 ## Dates
 

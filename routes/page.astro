@@ -1,18 +1,38 @@
 ---
 // Pages from content/Pages (About, Content usage, …).
+// A page with `layout:` (or `theme:`) renders like an entry in that layout, and the header and footer take its look,
+// as on a post's own page. Without them it uses the shell look.
 import { getCollection, render } from 'astro:content';
 import ZineLayout from '../layouts/ZineLayout.astro';
+import { pageLayoutOf } from '../lib/layouts';
+import { themeStyle } from '../lib/entries';
 
 export async function getStaticPaths() {
   return (await getCollection('pages')).map((page) => ({ params: { page: page.id }, props: { page } }));
 }
 const { page } = Astro.props;
 const { Content } = await render(page);
+const layout = pageLayoutOf(page.data);
 ---
 
 <ZineLayout title={page.data.title} description={page.data.description}>
-  <article class="page">
-    <h1>{page.data.title}</h1>
-    <Content />
-  </article>
+  {
+    layout ? (
+      <article id={page.id} class={`entry page-entry layout-${layout}`} style={themeStyle(page.data.theme)}>
+        <div class="entry-inner">
+          <header class="entry-head">
+            <h1 class="entry-title">{page.data.title}</h1>
+          </header>
+          <div class="entry-body">
+            <Content />
+          </div>
+        </div>
+      </article>
+    ) : (
+      <article class="page">
+        <h1>{page.data.title}</h1>
+        <Content />
+      </article>
+    )
+  }
 </ZineLayout>

@@ -157,3 +157,8 @@
 .entry-event-cal:hover {
   text-decoration: underline;
 }
+
+/* Pages with a layout (routes/page.astro) */
+.page-entry .entry-body h2 {
+  margin-top: 2.25rem;
+}

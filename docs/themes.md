@@ -1,6 +1,6 @@
 # Themes
 
-A theme is the look of a zine: the colours and fonts of the shell (header, footer, pages) and the set of **layouts** a post can choose with `layout:`. It lives in the zine's `theme/` folder:
+A theme is the look of a zine: the colours and fonts of the shell (header, footer, pages) and the set of **layouts** a post (or a page) can choose with `layout:`. It lives in the zine's `theme/` folder:
 
 ```
 theme/
@@ -43,7 +43,7 @@ export default {
 | `defaultLayout` | Layout for posts without `layout:`. Defaults to the first in `layouts` |
 | `overrides` | Which per-post `theme:` keys are allowed: any of `background`, `text`, `accent`, `font`. `[]` allows none |
 
-**The config is enforced.** If a post uses a layout that isn't listed, or an override that isn't allowed, the build fails with a message naming the post. In `npm run dev` the error shows in the browser. That's how a theme can guarantee a look. For example, a dark-only theme lists only dark layouts and allows only `accent` and `font`:
+**The config is enforced.** If a post or page uses a layout that isn't listed, or an override that isn't allowed, the build fails with a message naming the post. In `npm run dev` the error shows in the browser. That's how a theme can guarantee a look. For example, a dark-only theme lists only dark layouts and allows only `accent` and `font`:
 
 ```js
 export default {
@@ -138,6 +138,18 @@ A layout that should look like the shell can be empty:
 .layout-default {
 }
 ```
+
+### Pages with a layout
+
+A page from `content/Pages` that sets `layout:` (or `theme:`) is rendered with the same structure as an entry, plus a `page-entry` class, so every layout works on pages without extra CSS:
+
+```
+article.entry.page-entry.layout-<name>
+  .entry-inner > header.entry-head > h1.entry-title
+               > .entry-body
+```
+
+Pages have no date, tags or event line. To style layouts differently on pages, use `.page-entry.layout-<name>`. Pages without a layout keep using `.page`.
 
 ### Elements inside an entry
 

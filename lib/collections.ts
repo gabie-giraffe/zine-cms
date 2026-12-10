@@ -46,6 +46,14 @@ const overrides = z
     }
   });
 
+// Pages keep the shell look unless they ask for a layout; a page with only `theme:` uses the default layout.
+const pageLayout = z
+  .string()
+  .optional()
+  .refine((v) => v === undefined || layouts.includes(v), {
+    message: `Unknown layout. The "${t.name}" theme offers: ${layouts.join(', ')}`,
+  });
+
 // Normalized by the sync: start "YYYY-MM-DD" or "YYYY-MM-DDTHH:MM", end likewise (same format), where free text.
 // Astro's YAML reader turns an unquoted 2027-01-14 back into a Date, so accept that too (as UTC wall time).
 const when = z.preprocess(
@@ -89,6 +97,8 @@ export const collections = {
       description: z.string().optional(),
       order: z.number().default(100),
       footer: z.boolean().default(true),
+      layout: pageLayout,
+      theme: overrides,
     }),
   }),
 };

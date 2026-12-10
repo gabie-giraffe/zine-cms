@@ -73,3 +73,14 @@ export function allTags(entries: Entry[]) {
   for (const e of entries) for (const t of e.data.tags) counts.set(t, (counts.get(t) ?? 0) + 1);
   return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
 }
+
+/** Inline CSS variables for a post's or page's `theme:` overrides, or undefined when there are none. */
+export function themeStyle(theme?: { background?: string; text?: string; accent?: string; font?: string }) {
+  const vars = [
+    theme?.background && `--e-bg:${theme.background}`,
+    theme?.text && `--e-fg:${theme.text}`,
+    theme?.accent && `--e-accent:${theme.accent}`,
+    theme?.font && `--e-font:${theme.font}`,
+  ].filter(Boolean);
+  return vars.length ? vars.join(';') : undefined;
+}

@@ -24,7 +24,7 @@ import YAML from 'yaml';
 const SECTIONS = [
   { dir: 'Posts', out: 'entries', url: (s) => `/entry/${s}/`, keys: ['title', 'created', 'updated', 'tags', 'summary', 'layout', 'theme', 'cover', 'draft', 'event'] },
   { dir: 'Gallery', out: 'gallery', url: (s) => `/gallery/#${s}`, keys: ['title', 'created', 'image', 'alt', 'medium', 'description', 'tags'] },
-  { dir: 'Pages', out: 'pages', url: (s) => `/${s}/`, keys: ['title', 'description', 'order', 'footer'] },
+  { dir: 'Pages', out: 'pages', url: (s) => `/${s}/`, keys: ['title', 'description', 'order', 'footer', 'layout', 'theme'] },
 ];
 const IMG = /\.(png|jpe?g|gif|webp|avif|svg)$/i;
 const AUD = /\.(mp3|m4a|ogg|wav|flac)$/i;
