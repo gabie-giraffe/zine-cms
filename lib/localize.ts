@@ -8,8 +8,10 @@
 //                                                              event's own time when they differ
 //   <time data-cell-time data-start data-end>                  calendar cells: just the visitor's times
 //
-// All-day events have no time to convert and are left alone. Without JavaScript, visitors see the times as
-// written, labelled with the zine's time zone.
+// Visitors whose time zone is the one a date or time was written in see it exactly as written: no
+// conversion, so a browser with outdated time zone rules can't shift it. All-day events have no time to
+// convert and are left alone. Without JavaScript, visitors see the times as written, labelled with the
+// zine's time zone.
 import { zoneLabel } from './clock';
 
 const lang = () => document.documentElement.lang || 'en';
@@ -38,6 +40,7 @@ export function localize(root: ParentNode = document) {
   const here = visitorTimeZone();
 
   root.querySelectorAll<HTMLTimeElement>('time[data-local-date]').forEach((el) => {
+    if (el.dataset.tz === here) return; // same zone: keep the date as written
     const d = new Date(el.dateTime);
     if (isNaN(+d)) return;
     el.textContent = d.toLocaleDateString(lang(), { year: 'numeric', month: 'long', day: 'numeric', timeZone: here });
@@ -48,6 +51,10 @@ export function localize(root: ParentNode = document) {
     if (isNaN(+start)) return;
     const end = el.dataset.end ? new Date(el.dataset.end) : null;
     const theirs = el.dataset.tz || 'UTC';
+    if (theirs === here) {
+      el.textContent = el.dataset.written ?? el.textContent; // same zone: as written, without the zone label
+      return;
+    }
     const mine = range(start, end, here, LONG);
     // One time when the visitor's clock reads the same as the zine's (same zone, or same offset then).
     el.textContent =
@@ -57,6 +64,7 @@ export function localize(root: ParentNode = document) {
   });
 
   root.querySelectorAll<HTMLTimeElement>('time[data-cell-time]').forEach((el) => {
+    if (el.dataset.tz === here) return; // same zone: as written
     const start = new Date(el.dataset.start ?? '');
     if (isNaN(+start)) return;
     const end = el.dataset.end ? new Date(el.dataset.end) : null;

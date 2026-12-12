@@ -88,9 +88,9 @@ const past = [...events].reverse();
                 <span class="cal-num">{Number(c.day.slice(8))}</span>
                 {!c.out &&
                   (byDay.get(c.day) ?? []).map((e) => (
-                    <a class="cal-event" data-layout={e.layout} data-ev={e.slug} data-start={e.startAt} data-end={e.endAt} href={`/entry/${e.slug}/`}>
+                    <a class="cal-event" data-layout={e.layout} data-ev={e.slug} data-start={e.startAt} data-end={e.endAt} data-tz={e.timeZone} href={`/entry/${e.slug}/`}>
                       {e.start && e.day === c.day && (
-                        <time data-cell-time data-start={e.startAt} data-end={e.endAt}>
+                        <time data-cell-time data-start={e.startAt} data-end={e.endAt} data-tz={e.timeZone}>
                           {timeRange(e, lang)}
                         </time>
                       )}
@@ -112,7 +112,7 @@ const past = [...events].reverse();
         upcoming.map((e) => {
           const p = dayParts(e.day, lang);
           return (
-            <li class="ev-item" data-layout={e.layout} data-last={e.endDay ?? e.day} data-start={e.startAt} data-end={e.endAt} hidden={isPast(e, today)}>
+            <li class="ev-item" data-layout={e.layout} data-last={e.endDay ?? e.day} data-start={e.startAt} data-end={e.endAt} data-tz={e.timeZone} hidden={isPast(e, today)}>
               <div class="ev-date" aria-hidden="true">
                 <span data-dow>{p.dow}</span>
                 <b data-num>{p.num}</b>
@@ -141,7 +141,7 @@ const past = [...events].reverse();
         past.map((e) => {
           const p = dayParts(e.day, lang);
           return (
-            <li class="ev-item" data-layout={e.layout} data-last={e.endDay ?? e.day} data-start={e.startAt} data-end={e.endAt} hidden={!isPast(e, today)}>
+            <li class="ev-item" data-layout={e.layout} data-last={e.endDay ?? e.day} data-start={e.startAt} data-end={e.endAt} data-tz={e.timeZone} hidden={!isPast(e, today)}>
               <div class="ev-date" aria-hidden="true">
                 <span data-dow>{p.dow}</span>
                 <b data-num>{p.num}</b>
@@ -163,7 +163,7 @@ const past = [...events].reverse();
 </div>
 
 <script>
-  import { dayIn, localize } from '../lib/localize';
+  import { dayIn, localize, visitorTimeZone } from '../lib/localize';
 
   const nextDay = (d: string) => {
     const x = new Date(`${d}T00:00:00Z`);
@@ -177,7 +177,10 @@ const past = [...events].reverse();
 
     // Timed events: move each to the visitor's day(s). All-day events (no data-start) stay where they are.
     const firsts = new Map<string, HTMLElement>();
+    const here = visitorTimeZone();
+    // Events written in the visitor's own time zone stay exactly as written.
     root.querySelectorAll<HTMLElement>('.cal-event[data-start]').forEach((a) => {
+      if (a.dataset.tz === here) return;
       if (!firsts.has(a.dataset.ev!)) firsts.set(a.dataset.ev!, a); // first occurrence: the start day, with its time
       a.remove();
     });
@@ -200,6 +203,7 @@ const past = [...events].reverse();
 
     // Lists: last day and date badges in the visitor's time zone.
     root.querySelectorAll<HTMLElement>('.ev-item[data-start]').forEach((li) => {
+      if (li.dataset.tz === here) return;
       const start = new Date(li.dataset.start!);
       li.dataset.last = dayIn(new Date(li.dataset.end ?? li.dataset.start!));
       const set = (sel: string, v: string) => {

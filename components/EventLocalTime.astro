@@ -12,7 +12,7 @@ const { ev, lang = 'en' } = Astro.props;
 
 {
   ev.startAt ? (
-    <time datetime={ev.startAt} data-event-time data-start={ev.startAt} data-end={ev.endAt} data-tz={ev.timeZone}>
+    <time datetime={ev.startAt} data-event-time data-start={ev.startAt} data-end={ev.endAt} data-tz={ev.timeZone} data-written={when(ev, lang)}>
       {when(ev, lang)} {zoneNote(ev)}
     </time>
   ) : (
