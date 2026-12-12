@@ -1,9 +1,9 @@
 ---
 import ZineLayout from '../layouts/ZineLayout.astro';
 import ArchiveIndex from '../components/ArchiveIndex.astro';
-import { getEntries } from '../lib/entries';
+import { getAllEntries } from '../lib/entries';
 import site from '@zine/site/zine.config.mjs';
-const entries = await getEntries();
+const entries = await getAllEntries(); // scheduled posts are listed too, marked as such
 ---
 
 <ZineLayout title="Index">

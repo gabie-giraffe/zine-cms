@@ -22,8 +22,8 @@ import path from 'node:path';
 import YAML from 'yaml';
 
 const SECTIONS = [
-  { dir: 'Posts', out: 'entries', url: (s) => `/entry/${s}/`, keys: ['title', 'created', 'updated', 'tags', 'summary', 'layout', 'theme', 'cover', 'draft', 'event'] },
-  { dir: 'Gallery', out: 'gallery', url: (s) => `/gallery/#${s}`, keys: ['title', 'created', 'image', 'alt', 'medium', 'description', 'tags'] },
+  { dir: 'Posts', out: 'entries', url: (s) => `/entry/${s}/`, keys: ['title', 'updated', 'tags', 'summary', 'layout', 'theme', 'cover', 'draft', 'event'] },
+  { dir: 'Gallery', out: 'gallery', url: (s) => `/gallery/#${s}`, keys: ['title', 'image', 'alt', 'medium', 'description', 'tags'] },
   { dir: 'Pages', out: 'pages', url: (s) => `/${s}/`, keys: ['title', 'description', 'order', 'footer', 'layout', 'theme'] },
 ];
 const IMG = /\.(png|jpe?g|gif|webp|avif|svg)$/i;
@@ -63,11 +63,12 @@ export function runSync({ root, contentDir = 'content', forbidTags = [], maxMedi
       // Posts and gallery items get their address from the title; pages from the file name (so /about/ stays /about/).
       const slugSource = data.slug ? String(data.slug) : sec.dir === 'Pages' ? plainName : title;
       const slug = slugify(slugSource);
-      const created = data.created ?? stamp?.created;
+      // When the post goes live: `published-on, else the file name's timestamp.
+      const publishedOn = data['published-on'] ?? stamp?.created;
       const tags = normTags(data.tags);
       const bad = tags.filter((t) => FORBID.includes(t));
       if (bad.length) throw new Error(`${rel(file)} is tagged ${bad.map((t) => '#' + t).join(', ')}, which this zine forbids. Nothing was synced.`);
-      notes.push({ sec, file, name, plainName, title, slug, explicitSlug: !!data.slug, created, data: { ...data, tags }, body, ext: path.extname(file).toLowerCase() });
+      notes.push({ sec, file, name, plainName, title, slug, explicitSlug: !!data.slug, publishedOn, data: { ...data, tags }, body, ext: path.extname(file).toLowerCase() });
     }
   }
 
@@ -75,7 +76,7 @@ export function runSync({ root, contentDir = 'content', forbidTags = [], maxMedi
   const seen = new Map();
   for (const n of notes) {
     const k = () => `${n.sec.dir}/${n.slug}`;
-    if (seen.has(k()) && !n.explicitSlug && n.created) n.slug = `${isoDay(n.created)}-${n.slug}`;
+    if (seen.has(k()) && !n.explicitSlug && n.publishedOn) n.slug = `${isoDay(n.publishedOn)}-${n.slug}`;
     if (seen.has(k())) throw new Error(`Two notes map to the same address "${n.slug}": ${rel(seen.get(k()))} and ${rel(n.file)}. Give one a \`slug:\`.`);
     seen.set(k(), n.file);
   }
@@ -150,8 +151,8 @@ export function runSync({ root, contentDir = 'content', forbidTags = [], maxMedi
       fm[k] = resolveFmMedia(ctx, n.data[k]);
     }
     fm.title = n.title;
-    if (n.created && n.sec.dir !== 'Pages') fm.created = n.created;
-    for (const k of ['created', 'updated']) if (fm[k]) fm[k] = asWrittenDate(fm[k]);
+    if (n.publishedOn && n.sec.dir !== 'Pages') fm.publishedOn = n.publishedOn;
+    for (const k of ['publishedOn', 'updated']) if (fm[k]) fm[k] = asWrittenDate(fm[k]);
     if (fm.event !== undefined) {
       const ev = normEvent(fm.event);
       if (typeof ev === 'string') {
@@ -159,9 +160,9 @@ export function runSync({ root, contentDir = 'content', forbidTags = [], maxMedi
         delete fm.event;
       } else fm.event = ev;
     }
-    if (n.sec.dir !== 'Pages' && !fm.created) {
-      fm.created = fs.statSync(n.file).mtime.toISOString().slice(0, 10);
-      warn(`${rel(n.file)}: no \`created\` date, used the file date ${fm.created}`);
+    if (n.sec.dir !== 'Pages' && !fm.publishedOn) {
+      fm.publishedOn = fs.statSync(n.file).mtime.toISOString().slice(0, 10);
+      warn(`${rel(n.file)}: no \`published-on\` date, used the file date ${fm.publishedOn}`);
     }
     if (n.sec.dir === 'Gallery') {
       if (!fm.image) {
@@ -338,7 +339,7 @@ function asWrittenDate(v) {
 /**
  * `event:` → { start, end?, where? }. Accepts `event: 2027-01-14 18:30` as shorthand for `event: { start: … }`.
  * start: "YYYY-MM-DD" or "YYYY-MM-DDTHH:MM". end: a time ("21:00", same day) or a date/date-time.
- * Times are wall-clock times in the zine's `events.timeZone`; nothing is converted.
+ * Times are wall-clock times in the zine's `timeZone`, or the event's own `timeZone`; nothing is converted here.
  * Returns an error message (string) when the value can't be read.
  */
 function normEvent(v) {
@@ -362,6 +363,15 @@ function normEvent(v) {
   const ev = { start };
   if (end) ev.end = end;
   if (raw.where) ev.where = String(raw.where).trim();
+  if (raw.timeZone) {
+    const tz = String(raw.timeZone).trim();
+    try {
+      new Intl.DateTimeFormat('en', { timeZone: tz });
+    } catch {
+      return `\`event.timeZone\` must be a time zone like America/Montreal (got "${tz}").`;
+    }
+    ev.timeZone = tz;
+  }
   return ev;
 }
 

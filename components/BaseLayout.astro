@@ -88,5 +88,11 @@ const here = Astro.url.pathname;
       <p>© {new Date().getFullYear()} {site.author ?? site.name}</p>
     </footer>
     <ShellSync />
+    <script>
+      import { clearDueBadges } from '../lib/clock';
+      import { localize } from '../lib/localize';
+      clearDueBadges();
+      localize(); // dates and times in the visitor's time zone
+    </script>
   </body>
 </html>

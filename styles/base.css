@@ -368,6 +368,10 @@ main:has(> [data-timeline]) {
   padding: 0.35rem 0;
   border-bottom: 1px dashed var(--shell-line);
 }
+.archive-year .entry-scheduled {
+  align-self: center;
+  color: var(--shell-muted);
+}
 .archive-year time {
   flex: 0 0 9.5rem;
   color: var(--shell-muted);

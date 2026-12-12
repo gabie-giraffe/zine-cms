@@ -1,9 +1,12 @@
 ---
 // Month grid plus "Upcoming" and "Past" lists for every entry with an `event:`.
 // Without JavaScript: every month is shown, and upcoming/past are as of the build.
-// With it: one month at a time (← Today →), and upcoming/past as of the visitor's today.
+// With it: one month at a time (← Today →), and everything in the visitor's time zone: timed events move
+// to the visitor's day, times are converted, and "today", upcoming and past follow the visitor's clock.
+// All-day events stay on their dates.
 import '../styles/events.css';
-import { dayParts, isPast, timeRange, todayIn, when, type ZineEvent } from '../lib/events';
+import { dayParts, isPast, timeRange, todayIn, type ZineEvent } from '../lib/events';
+import EventLocalTime from './EventLocalTime.astro';
 
 interface Props {
   events: ZineEvent[];
@@ -17,8 +20,19 @@ const today = todayIn(timeZone);
 const utc = (d: string) => new Date(`${d}T00:00:00Z`);
 const iso = (d: Date) => d.toISOString().slice(0, 10);
 
-// Every month from the first event to the last, always including this month.
-const keys = [...events.map((e) => e.day.slice(0, 7)), today.slice(0, 7)].sort();
+// Every month from the first event to the last, always including this month. A timed event can land on the
+// day before or after for visitors elsewhere, so the months of those days are included too.
+const shift = (d: string, n: number) => {
+  const x = utc(d);
+  x.setUTCDate(x.getUTCDate() + n);
+  return iso(x);
+};
+const keys = [
+  ...events.flatMap((e) => (e.start ? [shift(e.day, -1), shift(e.endDay ?? e.day, 1)] : [e.day, e.endDay ?? e.day])),
+  today,
+]
+  .map((d) => d.slice(0, 7))
+  .sort();
 const months: string[] = [];
 for (let d = utc(`${keys[0]}-01`); iso(d).slice(0, 7) <= keys[keys.length - 1]; d.setUTCMonth(d.getUTCMonth() + 1)) {
   months.push(iso(d).slice(0, 7));
@@ -74,8 +88,12 @@ const past = [...events].reverse();
                 <span class="cal-num">{Number(c.day.slice(8))}</span>
                 {!c.out &&
                   (byDay.get(c.day) ?? []).map((e) => (
-                    <a class="cal-event" data-layout={e.layout} href={`/entry/${e.slug}/`}>
-                      {e.start && e.day === c.day && <time>{timeRange(e, lang)}</time>}
+                    <a class="cal-event" data-layout={e.layout} data-ev={e.slug} data-start={e.startAt} data-end={e.endAt} href={`/entry/${e.slug}/`}>
+                      {e.start && e.day === c.day && (
+                        <time data-cell-time data-start={e.startAt} data-end={e.endAt}>
+                          {timeRange(e, lang)}
+                        </time>
+                      )}
                       {e.title}
                     </a>
                   ))}
@@ -94,16 +112,16 @@ const past = [...events].reverse();
         upcoming.map((e) => {
           const p = dayParts(e.day, lang);
           return (
-            <li class="ev-item" data-layout={e.layout} data-last={e.endDay ?? e.day} hidden={isPast(e, today)}>
+            <li class="ev-item" data-layout={e.layout} data-last={e.endDay ?? e.day} data-start={e.startAt} data-end={e.endAt} hidden={isPast(e, today)}>
               <div class="ev-date" aria-hidden="true">
-                <span>{p.dow}</span>
-                <b>{p.num}</b>
-                <span>{p.mon}</span>
+                <span data-dow>{p.dow}</span>
+                <b data-num>{p.num}</b>
+                <span data-mon>{p.mon}</span>
               </div>
               <div>
                 <h3><a href={`/entry/${e.slug}/`}>{e.title}</a></h3>
                 <p class="ev-meta">
-                  <time datetime={e.day}>{when(e, lang)}</time>
+                  <EventLocalTime ev={e} lang={lang} />
                   {e.where && <> · {e.where}</>}
                 </p>
                 <p class="ev-summary">{e.summary}</p>
@@ -123,16 +141,16 @@ const past = [...events].reverse();
         past.map((e) => {
           const p = dayParts(e.day, lang);
           return (
-            <li class="ev-item" data-layout={e.layout} data-last={e.endDay ?? e.day} hidden={!isPast(e, today)}>
+            <li class="ev-item" data-layout={e.layout} data-last={e.endDay ?? e.day} data-start={e.startAt} data-end={e.endAt} hidden={!isPast(e, today)}>
               <div class="ev-date" aria-hidden="true">
-                <span>{p.dow}</span>
-                <b>{p.num}</b>
-                <span>{p.mon}</span>
+                <span data-dow>{p.dow}</span>
+                <b data-num>{p.num}</b>
+                <span data-mon>{p.mon}</span>
               </div>
               <div>
                 <h3><a href={`/entry/${e.slug}/`}>{e.title}</a></h3>
                 <p class="ev-meta">
-                  <time datetime={e.day}>{when(e, lang)}</time>
+                  <EventLocalTime ev={e} lang={lang} />
                   {e.where && <> · {e.where}</>}
                 </p>
               </div>
@@ -145,11 +163,54 @@ const past = [...events].reverse();
 </div>
 
 <script>
+  import { dayIn, localize } from '../lib/localize';
+
+  const nextDay = (d: string) => {
+    const x = new Date(`${d}T00:00:00Z`);
+    x.setUTCDate(x.getUTCDate() + 1);
+    return x.toISOString().slice(0, 10);
+  };
+
   for (const root of document.querySelectorAll<HTMLElement>('[data-events]')) {
-    let today = root.dataset.today ?? '';
-    try {
-      today = new Intl.DateTimeFormat('en-CA', { timeZone: root.dataset.tz }).format(new Date());
-    } catch {}
+    const lang = document.documentElement.lang || 'en';
+    const today = dayIn(new Date()); // the visitor's today
+
+    // Timed events: move each to the visitor's day(s). All-day events (no data-start) stay where they are.
+    const firsts = new Map<string, HTMLElement>();
+    root.querySelectorAll<HTMLElement>('.cal-event[data-start]').forEach((a) => {
+      if (!firsts.has(a.dataset.ev!)) firsts.set(a.dataset.ev!, a); // first occurrence: the start day, with its time
+      a.remove();
+    });
+    for (const a of firsts.values()) {
+      const first = dayIn(new Date(a.dataset.start!));
+      const last = dayIn(new Date(a.dataset.end ?? a.dataset.start!));
+      for (let d = first; d <= last; d = nextDay(d)) {
+        const cell = root.querySelector(`.cal-month[data-month="${d.slice(0, 7)}"] .cal-day[data-day="${d}"]:not(.is-out)`);
+        if (!cell) continue;
+        const copy = a.cloneNode(true) as HTMLElement;
+        if (d !== first) copy.querySelector('time')?.remove();
+        cell.append(copy);
+      }
+    }
+    root.querySelectorAll<HTMLElement>('.cal-day').forEach((cell) => {
+      const evs = [...cell.querySelectorAll<HTMLElement>('.cal-event')];
+      evs.sort((x, y) => (x.dataset.start ?? '').localeCompare(y.dataset.start ?? '')); // all-day first, then by time
+      cell.append(...evs);
+    });
+
+    // Lists: last day and date badges in the visitor's time zone.
+    root.querySelectorAll<HTMLElement>('.ev-item[data-start]').forEach((li) => {
+      const start = new Date(li.dataset.start!);
+      li.dataset.last = dayIn(new Date(li.dataset.end ?? li.dataset.start!));
+      const set = (sel: string, v: string) => {
+        const el = li.querySelector(sel);
+        if (el) el.textContent = v;
+      };
+      set('[data-dow]', start.toLocaleDateString(lang, { weekday: 'short' }));
+      set('[data-num]', String(start.toLocaleDateString(lang, { day: 'numeric' })));
+      set('[data-mon]', start.toLocaleDateString(lang, { month: 'short' }));
+    });
+    localize(root);
 
     // Upcoming / past as of today, not the build date.
     const items = (sel: string) => [...root.querySelectorAll<HTMLElement>(`${sel} [data-last]`)];

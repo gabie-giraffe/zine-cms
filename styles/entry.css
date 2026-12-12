@@ -50,6 +50,14 @@
   color: var(--e-bg);
   padding: 0.1rem 0.4rem;
 }
+/* A post whose publish date hasn't arrived: off the timeline, reachable by link, the index and the calendar */
+.entry-scheduled {
+  font-family: var(--shell-mono);
+  font-size: 0.75rem;
+  border: 1px solid currentColor;
+  padding: 0.05rem 0.4rem;
+  opacity: 0.8;
+}
 .entry-body a {
   color: var(--e-accent);
 }

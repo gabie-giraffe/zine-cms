@@ -16,7 +16,7 @@ Only the fields below are used. Any other field (e.g. Obsidian's `related`, `ing
 | Field | Type | Default | What it does |
 |---|---|---|---|
 | `title` | text | file name without its leading timestamp | Title shown on the entry, in the index, RSS and link previews |
-| `created` | date or date-time | timestamp in the file name, else the file's modification date | Position in the timeline, date shown on the entry. `2026-11-20` or `2026-11-20T17:18:00` |
+| `published-on` | date or date-time | timestamp in the file name, else the file's modification date | Date shown on the entry and position in the timeline. **A future date schedules the post:** it stays off the timeline, RSS and related lists until then (see [Scheduling posts](writing.md#scheduling-posts)). `2026-11-20` (midnight) or `2026-11-20T17:18`, in the zine's `timeZone` |
 | `updated` | date | none | When you last changed the entry. Stored with the entry (`entry.data.updated`) for themes or custom pages to show; core doesn't display it |
 | `tags` | list or comma-separated text | `[]` | Topics. Shown under the entry, link to the filtered timeline, power "Related" entries. `#` prefixes are removed, everything is lower-cased |
 | `summary` | text | first ~180 characters of the body | Description for social link previews, RSS, related-entry cards and search |
@@ -34,7 +34,7 @@ Example:
 ```yaml
 ---
 title: Glaze tests, round two
-created: 2026-11-28T16:30
+published-on: 2026-11-28T16:30
 tags: [pottery, progress]
 summary: Three cracked, two came out better than anything I've made.
 layout: riso
@@ -49,7 +49,7 @@ cover: "[[kiln photo.jpg]]"
 | Field | Type | Default | What it does |
 |---|---|---|---|
 | `title` | text | file name without timestamp | Artwork title |
-| `created` | date | timestamp in the file name, else file date | Order in the gallery (newest first) and date shown |
+| `published-on` | date | timestamp in the file name, else file date | Order in the gallery (newest first) and date shown. Gallery items aren't scheduled: they show whatever the date |
 | `image` | image | the first image embedded in the note | The artwork. `"[[pot-01.jpg]]"` or a path in `content/` |
 | `alt` | text | the title | Image description for screen readers |
 | `medium` | text | none | E.g. "Stoneware, celadon glaze" |
@@ -83,9 +83,34 @@ theme:
 ---
 ```
 
-## Dates
+## Dates and times
 
-Dates can be written as `2026-11-20`, `2026-11-20T17:18` or `2026-11-20T17:18:46`. When a time comes from a file name, it's kept exactly as written. The date shown is always the one in the name, whatever the server's time zone.
+Dates can be written as `2026-11-20`, `2026-11-20T17:18` or `2026-11-20T17:18:46`. A date without a time means midnight at the start of that day.
+
+### Wall-clock time
+
+Every date and time you write (`published-on`, `updated`, an event's `start` and `end`, or a timestamp in a file name) is a **wall-clock time**: the time in the zine's time zone. "8:00 on December 12" is a wall-clock time. On its own it doesn't say *where*, so it isn't yet a single moment: 8:00 in Vancouver and 8:00 in Montreal happen three hours apart.
+
+zine-cms keeps these times exactly as written in your notes, and uses the zine's time zone to know when they actually happen:
+
+- **The time zone** is the zine's one `timeZone` in `src/zine.config.mjs`, for publish dates and events alike (UTC if it isn't set). An event held somewhere else can name its own in its frontmatter (`event.timeZone`). See [Configuration](configuration.md) and [Events](events.md).
+- **Publish dates:** with `timeZone: 'America/Vancouver'`, `published-on: 2026-12-12T08:00` puts the post on the timeline at 8:00 in Vancouver. A reader in Montreal sees it appear at 11:00 their time.
+- **The `/events.ics` feed** gives calendar apps the exact moments, so each subscriber sees events in their own time zone.
+
+### What visitors see
+
+Visitors see dates and times in **their own time zone**. The pages are built with the times as you wrote them, and a small script in the visitor's browser converts them:
+
+- **Post dates** are converted, including date-only ones, which mean midnight in the zine's time zone. A post dated December 12 in Vancouver reads December 11 for a visitor in Hawaii.
+- **Event times** show the visitor's time first, then the event's own time when the two differ:
+  > Friday, January 15, 2027, 2:30 – 5:00 AM your time (Thu, Jan 14, 6:30 – 9:00 PM in Vancouver)
+
+  A visitor whose clock reads the same as the zine's sees a single time.
+- **The calendar** places timed events on the visitor's days, and "today", "upcoming" and "past" follow the visitor's clock.
+- **All-day events** have no time to convert, so they keep their dates for everyone.
+- **Without JavaScript,** visitors see the times as written, labelled with the zine's time zone: "6:30 PM – 9:00 PM (Vancouver time)".
+
+In the code, wall-clock times are handled as text like `"2026-12-12T08:00:00"`, which sorts and compares correctly. Dates stored on entries (`entry.data.publishedOn`) are marked UTC only so that the shown date never shifts; read them with `toISOString()` or `formatDate()`, never with local-time methods like `getHours()`. In your own pages, show dates with the `LocalDate` component and event times with `EventLocalTime`, so visitors get them in their own time zone (see [Pages and routes](pages-and-routes.md)).
 
 ## Colours and fonts in `theme:`
 

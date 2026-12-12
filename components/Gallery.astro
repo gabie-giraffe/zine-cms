@@ -1,7 +1,7 @@
 ---
 // Art gallery grid with a lightbox. Items come from the `gallery` collection.
 import { render, type CollectionEntry } from 'astro:content';
-import { formatDate } from '../lib/entries';
+import LocalDate from './LocalDate.astro';
 interface Props {
   items: CollectionEntry<'gallery'>[];
   lang?: string;
@@ -28,7 +28,8 @@ const rendered = await Promise.all(
           <div class="gallery-dialog-text">
             <h2>{item.data.title}</h2>
             <p class="gallery-meta">
-              {[item.data.medium, formatDate(item.data.created, lang)].filter(Boolean).join(' · ')}
+              {item.data.medium && <>{item.data.medium} · </>}
+              <LocalDate date={item.data.publishedOn} lang={lang} />
             </p>
             {item.data.description && <p>{item.data.description}</p>}
             <Content />

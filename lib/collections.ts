@@ -60,14 +60,17 @@ const when = z.preprocess(
   (v) => (v instanceof Date ? v.toISOString().slice(0, 16).replace(/T00:00$/, '') : v),
   z.string().regex(/^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2})?$/),
 );
-const event = z.object({ start: when, end: when.optional(), where: z.string().optional() }).optional();
+const event = z
+  .object({ start: when, end: when.optional(), where: z.string().optional(), timeZone: z.string().optional() })
+  .optional();
 
 export const collections = {
   entries: defineCollection({
     loader: glob({ pattern: '**/*.{md,mdx}', base: './.zine/content/entries' }),
     schema: z.object({
       title: z.string(),
-      created: z.coerce.date(),
+      // `published-on` in your notes; the sync stores it as publishedOn (a wall-clock time, marked UTC).
+      publishedOn: z.coerce.date(),
       updated: z.coerce.date().optional(),
       tags,
       summary: z.string().optional(),
@@ -82,7 +85,7 @@ export const collections = {
     loader: glob({ pattern: '**/*.{md,mdx}', base: './.zine/content/gallery' }),
     schema: z.object({
       title: z.string(),
-      created: z.coerce.date(),
+      publishedOn: z.coerce.date(),
       image: z.string(),
       alt: z.string().optional(),
       medium: z.string().optional(),

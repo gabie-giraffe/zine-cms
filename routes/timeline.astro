@@ -1,7 +1,7 @@
 ---
 import ZineLayout from '../layouts/ZineLayout.astro';
 import Timeline from '../components/Timeline.astro';
-import { getEntries } from '../lib/entries';
+import { getEntries, zineTimeZone } from '../lib/entries';
 import site from '@zine/site/zine.config.mjs';
 
 const base = site.timelineBase ?? '/';
@@ -9,5 +9,5 @@ const entries = await getEntries();
 ---
 
 <ZineLayout title={base === '/' ? undefined : 'Journal'}>
-  <Timeline entries={entries} base={base} lang={site.lang} />
+  <Timeline entries={entries} base={base} lang={site.lang} timeZone={zineTimeZone()} />
 </ZineLayout>

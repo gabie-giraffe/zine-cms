@@ -1,5 +1,6 @@
 ---
-import { excerpt, formatDate, type Entry } from '../lib/entries';
+import { excerpt, type Entry } from '../lib/entries';
+import LocalDate from './LocalDate.astro';
 interface Props {
   items: Entry[];
   lang?: string;
@@ -17,7 +18,7 @@ const { items, lang = 'en', title = 'Related' } = Astro.props;
           <li>
             <a href={`/entry/${e.id}/`}>
               <span class="related-title">{e.data.title}</span>
-              <time>{formatDate(e.data.created, lang)}</time>
+              <LocalDate date={e.data.publishedOn} lang={lang} />
               <span class="related-excerpt">{excerpt(e, 120)}</span>
             </a>
           </li>

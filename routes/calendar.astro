@@ -3,6 +3,7 @@
 import ZineLayout from '../layouts/ZineLayout.astro';
 import EventCalendar from '../components/EventCalendar.astro';
 import { getEvents } from '../lib/events';
+import { zineTimeZone } from '../lib/entries';
 import site from '@zine/site/zine.config.mjs';
 
 const cfg = site.events ?? {};
@@ -26,6 +27,6 @@ const ics = cfg.ics !== false;
         </p>
       )
     }
-    <EventCalendar events={events} lang={site.lang} timeZone={cfg.timeZone} weekStart={cfg.weekStart} />
+    <EventCalendar events={events} lang={site.lang} timeZone={zineTimeZone()} weekStart={cfg.weekStart} />
   </div>
 </ZineLayout>

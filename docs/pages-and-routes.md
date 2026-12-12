@@ -67,17 +67,18 @@ The dev server logs `Using src/pages for …` for each one it skips.
 import ZineLayout from 'zine-cms/layouts/ZineLayout.astro';
 import Entry from 'zine-cms/components/Entry.astro';
 import Timeline from 'zine-cms/components/Timeline.astro';
-import { getEntries, excerpt, formatDate, related, allTags } from 'zine-cms/lib/entries';
+import LocalDate from 'zine-cms/components/LocalDate.astro';
+import { getEntries, excerpt, related, allTags } from 'zine-cms/lib/entries';
 import site from '../zine.config.mjs';
 
-const entries = await getEntries(); // published entries, newest first (drafts too in dev)
+const entries = await getEntries(); // entries on the timeline, newest first (drafts too in dev)
 const latest = entries.slice(0, 3);
 ---
 
 <ZineLayout>
   {latest.map((e) => (
     <article class="card">
-      <time>{formatDate(e.data.created, site.lang)}</time>
+      <LocalDate date={e.data.publishedOn} lang={site.lang} />
       <h3><a href={`/entry/${e.id}/`}>{e.data.title}</a></h3>
       <p>{excerpt(e, 140)}</p>
     </article>
@@ -87,16 +88,20 @@ const latest = entries.slice(0, 3);
 
 | Helper | Returns |
 |---|---|
-| `getEntries()` | All published entries, newest first |
+| `getEntries()` | Entries on the timeline (publish date reached when the site was built), newest first |
+| `getAllEntries()` | Every entry, scheduled ones included, newest first |
+| `isLive(entry)` | Whether the entry's publish date has arrived (as of the build) |
 | `excerpt(entry, n)` | The entry's `summary`, or its first `n` characters |
-| `formatDate(date, lang)` | e.g. "December 7, 2026" |
+| `formatDate(date, lang)` | e.g. "December 7, 2026", as written (in the zine's time zone). For dates on pages, prefer `LocalDate`, which visitors see in their own time zone |
 | `related(entry, all, n)` | Up to `n` entries sharing the most tags |
 | `allTags(entries)` | `[tag, count]` pairs, most used first |
 
 | Component | Props |
 |---|---|
 | `Entry` | `entry`, `timelineBase`, `lang`, `headingLevel` (1 or 2) |
-| `Timeline` | `entries`, `base`, `lang`, `batch` (default 10) |
+| `Timeline` | `entries`, `base`, `lang`, `batch` (default 10), `timeZone` (for revealing scheduled posts in the browser) |
+| `LocalDate` | `date` (e.g. `entry.data.publishedOn`), `lang`: a date shown in the visitor's time zone |
+| `EventLocalTime` | `ev` (from `getEvents()` or `toEvent()`), `lang`: an event's date and time, shown in the visitor's time zone |
 | `Related` | `items`, `lang`, `title` |
 | `ArchiveIndex` | `entries`, `base`, `lang` |
 | `Gallery` | `items` (from `getCollection('gallery')`), `lang` |

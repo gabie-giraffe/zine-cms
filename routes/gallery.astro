@@ -4,7 +4,7 @@ import ZineLayout from '../layouts/ZineLayout.astro';
 import Gallery from '../components/Gallery.astro';
 import site from '@zine/site/zine.config.mjs';
 
-const items = (await getCollection('gallery')).sort((a, b) => b.data.created.getTime() - a.data.created.getTime());
+const items = (await getCollection('gallery')).sort((a, b) => b.data.publishedOn.getTime() - a.data.publishedOn.getTime());
 ---
 
 <ZineLayout title="Gallery">

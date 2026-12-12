@@ -1,6 +1,7 @@
 ---
 // The "when · where" line at the top of an entry that has an `event:`.
-import { toEvent, when, type ZineEvent } from '../lib/events';
+import { toEvent, type ZineEvent } from '../lib/events';
+import EventLocalTime from './EventLocalTime.astro';
 import type { Entry } from '../lib/entries';
 import site from '@zine/site/zine.config.mjs';
 
@@ -16,7 +17,7 @@ const calendar = site.events ? (cfg.path ?? '/calendar/') : undefined;
 
 <p class="entry-event">
   <span class="entry-event-label">Event</span>
-  <time datetime={ev.start ? `${ev.day}T${ev.start}` : ev.day}>{when(ev, lang)}</time>
+  <EventLocalTime ev={ev} lang={lang} />
   {ev.where && <span class="entry-event-where">{ev.where}</span>}
   {calendar && <a class="entry-event-cal" href={calendar}>All events →</a>}
 </p>

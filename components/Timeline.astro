@@ -4,6 +4,8 @@
 // - Older entries are fetched as pre-built fragments (/fragment/<slug>/) as you scroll.
 // - Query params filter the timeline: ?tags=a,b  ?from=YYYY-MM-DD  ?to=YYYY-MM-DD  ?q=words
 // - /#slug deep-links to any entry, loading older batches until it is found.
+// - Scheduled posts (publish date still to come) stay off the timeline. The build leaves out those not yet due
+//   at build time; in the browser, posts whose date has arrived since are added at the top, without a rebuild.
 import Entry from "./Entry.astro";
 import type { Entry as E } from '../lib/entries';
 
@@ -12,12 +14,14 @@ interface Props {
   base: string;
   lang?: string;
   batch?: number;
+  /** Time zone of publish dates, for deciding in the browser which scheduled posts are due. */
+  timeZone?: string;
 }
-const { entries, base, lang = 'en', batch = 10 } = Astro.props;
+const { entries, base, lang = 'en', batch = 10, timeZone = 'UTC' } = Astro.props;
 const first = entries.slice(0, batch);
 ---
 
-<section class="timeline" data-timeline data-base={base} data-batch={batch} aria-label="Timeline">
+<section class="timeline" data-timeline data-base={base} data-batch={batch} data-tz={timeZone} aria-label="Timeline">
   <div class="filter-bar" data-filter-bar hidden>
     <p data-filter-text></p>
     <a href={base} class="filter-reset">Clear filters</a>
@@ -43,7 +47,10 @@ const first = entries.slice(0, batch);
 </section>
 
 <script>
-  type Rec = { slug: string; title: string; created: string; tags: string[]; summary: string; text: string };
+  import { clearDueBadges, wallNow } from '../lib/clock';
+  import { localize } from '../lib/localize';
+
+  type Rec = { slug: string; title: string; publishedOn: string; tags: string[]; summary: string; text: string };
 
   const root = document.querySelector<HTMLElement>('[data-timeline]');
   if (root) {
@@ -94,13 +101,18 @@ const first = entries.slice(0, batch);
       return; // keep the server-rendered batch
     }
 
+    // Only posts whose publish date has arrived, by the visitor's clock in the zine's time zone.
+    const now = wallNow(root.dataset.tz);
+    const live = index.filter((e) => e.publishedOn <= now);
+
     const words = f.q.split(/\s+/).filter(Boolean);
     const pool = !filtered
-      ? index
-      : index.filter((e) => {
+      ? live
+      : live.filter((e) => {
+          const day = e.publishedOn.slice(0, 10);
           if (f.tags.length && !f.tags.every((t) => e.tags.includes(t))) return false;
-          if (f.from && e.created < f.from) return false;
-          if (f.to && e.created > f.to) return false;
+          if (f.from && day < f.from) return false;
+          if (f.to && day > f.to) return false;
           if (words.length) {
             const hay = `${e.title} ${e.summary} ${e.tags.join(' ')} ${e.text}`.toLowerCase();
             if (!words.every((w) => hay.includes(w))) return false;
@@ -122,12 +134,7 @@ const first = entries.slice(0, batch);
       empty.hidden = pool.length > 0;
     }
 
-    let loading = false;
-    async function loadMore() {
-      if (loading || cursor >= pool.length) return;
-      loading = true;
-      status.textContent = '…';
-      const slice = pool.slice(cursor, cursor + BATCH);
+    async function fetchArticles(slice: Rec[]) {
       const html = await Promise.all(
         slice.map((e) =>
           fetch(`/fragment/${e.slug}/`)
@@ -136,10 +143,40 @@ const first = entries.slice(0, batch);
         ),
       );
       const parser = new DOMParser();
+      const out: Element[] = [];
       for (const h of html) {
         const art = parser.parseFromString(h, 'text/html').querySelector('article');
-        if (art) list.append(document.importNode(art, true));
+        if (art) out.push(document.importNode(art, true));
       }
+      const holder = document.createElement('div');
+      holder.append(...out);
+      clearDueBadges(holder); // fragments were built when these posts were still scheduled
+      localize(holder); // dates and event times in the visitor's time zone
+      return out;
+    }
+
+    // Posts that became due since the build are newer than everything rendered: add them at the top.
+    if (!filtered) {
+      const rendered = new Set(Array.from(list.children, (el) => (el as HTMLElement).id));
+      const missing: Rec[] = [];
+      for (const e of pool) {
+        if (rendered.has(e.slug)) break;
+        missing.push(e);
+      }
+      if (list.children.length === 0) missing.splice(BATCH); // nothing was rendered: start with one batch
+      if (missing.length) {
+        list.prepend(...(await fetchArticles(missing)));
+        cursor = list.children.length;
+      }
+    }
+
+    let loading = false;
+    async function loadMore() {
+      if (loading || cursor >= pool.length) return;
+      loading = true;
+      status.textContent = '…';
+      const slice = pool.slice(cursor, cursor + BATCH);
+      list.append(...(await fetchArticles(slice)));
       cursor += slice.length;
       loading = false;
       status.textContent = cursor >= pool.length && pool.length > BATCH ? '— the beginning —' : '';

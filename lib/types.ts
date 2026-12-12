@@ -30,14 +30,17 @@ export interface SiteConfig {
   releaseName?: string;
   /** The content sync stops if a note carries one of these tags. */
   forbidTags?: string[];
+  /**
+   * The zine's IANA time zone, e.g. 'America/Vancouver': the dates and times you write (publish dates, event times)
+   * are in this zone. An event can name its own with `event.timeZone`. Default 'UTC'.
+   */
+  timeZone?: string;
   /** Turns on the events calendar: posts with an `event:` appear at `/calendar/` and in `/events.ics`. */
   events?: EventsConfig;
 }
 
 /** The optional events calendar module. */
 export interface EventsConfig {
-  /** Time zone of the times written in posts, e.g. "America/Vancouver". Decides "today" and the .ics times. Default "UTC". */
-  timeZone?: string;
   /** Address of the calendar page. Default "/calendar/". */
   path?: string;
   /** Calendar page heading and browser title. Default "Events". */

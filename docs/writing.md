@@ -32,7 +32,7 @@ Visitors still see one timeline, newest first. Folder names never appear in addr
 
 You can start a file name with a date, and optionally a time. This keeps files sorted and easy to find:
 
-| File name | Title shown | `created` if not set |
+| File name | Title shown | `published-on` if not set |
 |---|---|---|
 | `2026-11-20 Triceratops.md` | Triceratops | 2026-11-20 |
 | `2026-11-12 171846 Differentiation.md` | Differentiation | 2026-11-12 17:18:46 |
@@ -51,7 +51,7 @@ title: On differentiation
 The rules, in order:
 
 - **Title:** `title:` from the frontmatter if set; otherwise the file name without its leading timestamp.
-- **Date:** `created:` from the frontmatter if set; otherwise the timestamp in the file name; otherwise the file's modification date.
+- **Date:** `published-on:` from the frontmatter if set; otherwise the timestamp in the file name; otherwise the file's modification date.
 - **Address (slug):** `slug:` if set; otherwise made from the title (posts and gallery items) or the file name without timestamp (pages, so `about.md` stays `/about/`).
 
   For example, `title: On differentiation` gives `/entry/on-differentiation/`.
@@ -66,6 +66,32 @@ Every note in `content/` is published unless its frontmatter says:
 - `draft: true`: shown in `npm run dev` only, marked "draft"
 
 The zine's `forbidTags` setting is a safety net: if any note carries one of those tags, the sync stops and publishes nothing.
+
+## Scheduling posts
+
+Give a post a `published-on` date in the future and it stays off the timeline until then:
+
+```yaml
+---
+title: Glaze tests, round two
+published-on: 2027-01-15T09:00   # or just a date: 2027-01-15 (midnight)
+---
+```
+
+Until that date and time, in the zine's time zone (`timeZone` in `src/zine.config.mjs`; see [wall-clock time](frontmatter.md#wall-clock-time)):
+
+| | Scheduled post |
+|---|---|
+| Timeline (and its filters and search) | not shown |
+| RSS feed | not included |
+| "Related" lists on other entries | not included |
+| Its own page, `/entry/<slug>/` | built, marked "scheduled" |
+| Index (`/archive/`) | listed, marked "scheduled" |
+| Calendar, if it's an event | shown |
+
+The site is static, so the build only knows its own date. The timeline also checks the visitor's clock: once a post's date arrives, it appears at the top of the timeline, and its "scheduled" marks disappear, with no rebuild needed. The RSS feed, and pages viewed without JavaScript, catch up at the next build. To make that automatic, rebuild the site daily, e.g. by adding a `schedule:` trigger to your release workflow.
+
+A scheduled post isn't secret: anyone can open its address or find it in the index. To keep a post out of the site entirely, use `publish: false`.
 
 ## Obsidian syntax
 

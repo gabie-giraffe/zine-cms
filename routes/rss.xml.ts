@@ -10,7 +10,7 @@ export async function GET() {
     site: site.url,
     items: entries.map((e) => ({
       title: e.data.title,
-      pubDate: e.data.created,
+      pubDate: e.data.publishedOn,
       description: excerpt(e, 300),
       link: `/entry/${e.id}/`,
       categories: e.data.tags,

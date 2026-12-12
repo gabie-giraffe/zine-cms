@@ -1,5 +1,26 @@
 # Changelog
 
+## v1.2.0 (unreleased)
+
+### Scheduled posts
+
+- **Breaking: `created` is renamed to `published-on`** for posts and gallery items. Rename it in your notes; `created` is no longer read.
+- **A future `published-on` schedules a post.** Until that date and time:
+  - It stays off the timeline (and its filters and search), the RSS feed and "Related" lists.
+  - It's still built: its own page, the index and the calendar (for events) show it, marked "scheduled".
+- **No rebuild needed for the timeline.** It checks the visitor's clock and adds posts at the top as their dates arrive, removing their "scheduled" marks. The RSS feed and pages viewed without JavaScript catch up at the next build.
+- **New `timeZone` setting:** the zine's one time zone, for publish dates and event times (UTC if unset).
+
+### Times in each visitor's time zone
+
+- **Dates and times convert to each visitor's own time zone,** for posts and events. Pages are still built with times as written; a small script converts them in the browser.
+- **Event times** show the visitor's time with the event's own time alongside, e.g. "2:30 – 5:00 AM your time (Thu, Jan 14, 6:30 – 9:00 PM in Vancouver)". There's just one time when the two clocks match.
+- **The calendar** places timed events on the visitor's days, and "today", "upcoming" and "past" follow the visitor's clock.
+- **What isn't converted:** all-day events keep their dates. Without JavaScript, times show as written with a "(Vancouver time)" label.
+- **Breaking: `events.timeZone` is removed.** Events use the zine's `timeZone`. An event held in another zone can set `timeZone` in its own `event:` frontmatter.
+- **New components for custom pages:** `LocalDate` and `EventLocalTime`.
+- **For custom pages:** `getEntries()` now returns only live entries. `getAllEntries()` and `isLive()` are new. Templates should read `entry.data.publishedOn` instead of `entry.data.created`.
+
 ## v1.1.0 (2026-12-10): first release
 
 zine-cms is the engine for zine-style timeline blogs built on [Astro](https://astro.build). A zine is its own repository that includes zine-cms as `core/` and adds its own content, theme and settings; zine-cms provides everything else. This first release includes:

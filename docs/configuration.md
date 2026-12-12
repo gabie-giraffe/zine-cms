@@ -21,6 +21,7 @@ export default {
   indexable: true,
   defaultCover: undefined,
   forbidTags: ['private'],
+  timeZone: 'UTC',
   events: undefined,
 };
 ```
@@ -42,7 +43,8 @@ export default {
 | `defaultCover` | | none | Social preview image for pages without their own `cover`, e.g. `'/og.png'` from `public/` |
 | `releaseName` | | none | Short name used by `npm run release`, e.g. `'gso'` → `releases/gso-2026-12-09T0801.zip` |
 | `forbidTags` | | `[]` | If any note in `content/` carries one of these tags, the sync stops and publishes nothing |
-| `events` | | none | Turns on the events calendar (`/calendar/` and `/events.ics`), e.g. `{ timeZone: 'America/Vancouver' }`. See [Events and the calendar](events.md) |
+| `timeZone` | | `'UTC'` | The zine's IANA time zone, e.g. `'America/Vancouver'`. A scheduled post joins the timeline at its date and time there. Visitors see dates and times converted to their own time zone. An event held elsewhere can name its own with `event.timeZone`. See [wall-clock time](frontmatter.md#wall-clock-time) |
+| `events` | | none | Turns on the events calendar (`/calendar/` and `/events.ics`), e.g. `{}`. See [Events and the calendar](events.md) |
 
 You can export more things from this file for your own pages to use. The hypnotherapy zine, for example, exports a `booking` object:
 

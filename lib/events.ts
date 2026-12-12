@@ -4,10 +4,12 @@
 //     start: 2027-01-14 18:30   # date, or date and time
 //     end: 21:00                # optional: a time (same day) or a date-time
 //     where: A café downtown    # optional
+//     timeZone: America/Montreal  # optional: only for an event in another time zone
 //
-// Dates and times are wall-clock values in the zine's `events.timeZone`. They're never converted
-// for display, so an event at 18:30 shows as 6:30 PM wherever the visitor is.
-import { excerpt, getEntries, type Entry } from './entries';
+// Dates and times are wall-clock values in the zine's `timeZone`, or the event's own `timeZone`. Visitors see
+// them converted to their own time zone (lib/localize.ts). See docs/frontmatter.md#wall-clock-time.
+import { excerpt, getAllEntries, zineTimeZone, type Entry } from './entries';
+import { zonedToUtc, zoneLabel } from './clock';
 import type { EventsConfig } from './types';
 
 export interface ZineEvent {
@@ -21,6 +23,9 @@ export interface ZineEvent {
   where?: string;
   summary: string;
   layout: string;
+  timeZone: string; // the zone the times are written in
+  startAt?: string; // exact start (ISO, UTC), for timed events
+  endAt?: string; // exact end (ISO, UTC), when the event has an end time
 }
 
 type RawEvent = NonNullable<Entry['data']['event']>;
@@ -33,6 +38,7 @@ export function toEvent(e: Entry, cfg: EventsConfig = {}): ZineEvent {
   const ev = e.data.event as RawEvent;
   const [day, start] = ev.start.split('T');
   const [endDay, end] = ev.end ? ev.end.split('T') : [];
+  const tz = ev.timeZone ?? zineTimeZone(); // an event elsewhere can name its own time zone
   return {
     entry: e,
     slug: e.id,
@@ -44,12 +50,21 @@ export function toEvent(e: Entry, cfg: EventsConfig = {}): ZineEvent {
     where: ev.where ?? cfg.defaultWhere,
     summary: excerpt(e, 160),
     layout: e.data.layout,
+    timeZone: tz,
+    // Exact moments, so the browser can show timed events in the visitor's own time zone.
+    startAt: start ? zonedToUtc(day, start, tz).toISOString() : undefined,
+    endAt: start && (end || (endDay && endDay !== day)) ? zonedToUtc(endDay ?? day, end ?? '23:59', tz).toISOString() : undefined,
   };
 }
 
-/** Every published entry with an event, soonest first. */
+/** "(Vancouver time)": the label shown after an event's time until the browser converts it. */
+export function zoneNote(ev: ZineEvent) {
+  return ev.start ? `(${zoneLabel(ev.timeZone)} time)` : '';
+}
+
+/** Every entry with an event, soonest first. Includes scheduled posts (publish date still to come). */
 export async function getEvents(cfg: EventsConfig = {}): Promise<ZineEvent[]> {
-  return (await getEntries())
+  return (await getAllEntries())
     .filter(hasEvent)
     .map((e) => toEvent(e, cfg))
     .sort((a, b) => (a.day + (a.start ?? '')).localeCompare(b.day + (b.start ?? '')));
@@ -104,20 +119,4 @@ export function dayParts(day: string, lang = 'en') {
   };
 }
 
-/** Wall-clock time in `timeZone` → UTC Date (for .ics). */
-export function zonedToUtc(day: string, hm: string, timeZone = 'UTC') {
-  const [y, mo, d] = day.split('-').map(Number);
-  const [h, mi] = hm.split(':').map(Number);
-  const wall = Date.UTC(y, mo - 1, d, h, mi);
-  const offsetAt = (t: number) => {
-    const p = Object.fromEntries(
-      new Intl.DateTimeFormat('en-US', { timeZone, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })
-        .formatToParts(new Date(t))
-        .map((x) => [x.type, x.value]),
-    );
-    return Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute) - t;
-  };
-  let t = wall - offsetAt(wall);
-  t = wall - offsetAt(t); // second pass settles DST edges
-  return new Date(t);
-}
+export { zonedToUtc } from './clock';

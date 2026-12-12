@@ -1,0 +1,14 @@
+---
+// A date as written (in the zine's time zone), which the browser rewrites in the visitor's time zone.
+// Use it for any content date: <LocalDate date={entry.data.publishedOn} lang={site.lang} />
+import { formatDate, momentOf, zineTimeZone } from '../lib/entries';
+
+interface Props {
+  date: Date; // a wall-clock date as stored on entries (publishedOn, updated)
+  lang?: string;
+  timeZone?: string;
+}
+const { date, lang = 'en', timeZone = zineTimeZone() } = Astro.props;
+---
+
+<time datetime={momentOf(date, timeZone).toISOString()} data-local-date>{formatDate(date, lang)}</time>

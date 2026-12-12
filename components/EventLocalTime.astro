@@ -1,0 +1,21 @@
+---
+// An event's date and time: as written in the zine's time zone (with a "(Vancouver time)" label),
+// rewritten in the browser for the visitor's time zone (see lib/localize.ts). All-day events stay as written.
+import { when, zoneNote, type ZineEvent } from '../lib/events';
+
+interface Props {
+  ev: ZineEvent;
+  lang?: string;
+}
+const { ev, lang = 'en' } = Astro.props;
+---
+
+{
+  ev.startAt ? (
+    <time datetime={ev.startAt} data-event-time data-start={ev.startAt} data-end={ev.endAt} data-tz={ev.timeZone}>
+      {when(ev, lang)} {zoneNote(ev)}
+    </time>
+  ) : (
+    <time datetime={ev.day}>{when(ev, lang)}</time>
+  )
+}

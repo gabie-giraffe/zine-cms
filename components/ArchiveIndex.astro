@@ -1,6 +1,8 @@
 ---
 // Search form, tag list, and every entry grouped by year. Also the no-JavaScript fallback.
-import { allTags, formatDate, type Entry } from '../lib/entries';
+import { allTags, isLive, zineTimeZone, publishedOnText, type Entry } from '../lib/entries';
+import { wallNow } from '../lib/clock';
+import LocalDate from './LocalDate.astro';
 interface Props {
   entries: Entry[];
   base: string;
@@ -9,10 +11,13 @@ interface Props {
 const { entries, base, lang = 'en' } = Astro.props;
 const byYear = new Map<number, Entry[]>();
 for (const e of entries) {
-  const y = e.data.created.getUTCFullYear();
+  const y = e.data.publishedOn.getUTCFullYear();
   byYear.set(y, [...(byYear.get(y) ?? []), e]);
 }
-const tags = allTags(entries);
+const now = wallNow(zineTimeZone());
+// Topic links filter the timeline, so count only posts that are on it.
+const tags = allTags(entries.filter((e) => isLive(e, now)));
+const tz = zineTimeZone();
 ---
 
 <div class="archive">
@@ -45,8 +50,13 @@ const tags = allTags(entries);
         <ul>
           {list.map((e) => (
             <li>
-              <time>{formatDate(e.data.created, lang)}</time>
+              <LocalDate date={e.data.publishedOn} lang={lang} />
               <a href={`/entry/${e.id}/`}>{e.data.title}</a>
+              {!isLive(e, now) && (
+                <span class="entry-scheduled" data-publishes={publishedOnText(e)} data-tz={tz}>
+                  scheduled
+                </span>
+              )}
             </li>
           ))}
         </ul>

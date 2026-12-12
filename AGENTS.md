@@ -23,9 +23,10 @@ Ask before creating anything. Group the questions into a few rounds rather than 
 3. **Tagline:** one short line describing it. Offer to draft one.
 4. **Domain:** the public URL, if known. Use `https://<name>.example` as a placeholder otherwise.
 5. **Language:** `lang` code (`en`, `fr`, `es`…). For a zine written in French by a woman, use feminine agreement in any text you write as her.
-6. **Author:** the name in the footer copyright. It's often different from the zine name, or a persona.
-7. **Folder and repository:** where to create it, and its folder name. Existing zines use `zine_<name>/` next to `zine-cms/`.
-8. **Release name:** a short prefix for `npm run release` bundles, e.g. `sfg` for "Señior Felino Grande". Suggest the initials.
+6. **Time zone:** (`timeZone`, e.g. `America/Vancouver`). Future `published-on` dates schedule posts, and they go live at that time there.
+7. **Author:** the name in the footer copyright. It's often different from the zine name, or a persona.
+8. **Folder and repository:** where to create it, and its folder name. Existing zines use `zine_<name>/` next to `zine-cms/`.
+9. **Release name:** a short prefix for `npm run release` bundles, e.g. `sfg` for "Señior Felino Grande". Suggest the initials.
 
 ### Structure
 
@@ -33,7 +34,7 @@ Ask before creating anything. Group the questions into a few rounds rather than 
    - **(a) The timeline is the home page** (default).
    - **(b) A custom landing page**, with the timeline at e.g. `/blog/` (`timelineBase: '/blog/'`, plus `src/pages/index.astro`). Professional sites usually want (b).
 10. **Gallery:** should the zine have an art/photo gallery at `/gallery/`?
-11. **Events:** will the zine announce events (meetups, workshops, shows)? If yes, turn on the events calendar (`events` in `src/zine.config.mjs`, see `docs/events.md`): ask for the time zone, the calendar's label in the nav, and a default place for events without one. Add the calendar to `nav`.
+11. **Events:** will the zine announce events (meetups, workshops, shows)? If yes, turn on the events calendar (`events` in `src/zine.config.mjs`, see `docs/events.md`): ask for the calendar's label in the nav (event times use the zine's `timeZone` from question 5), and a default place for events without one. Add the calendar to `nav`.
 12. **Pages:** which standalone pages it needs. Suggest About, Content usage policy and Privacy as a base. Then add what fits the purpose: Services/FAQ/Disclaimer for a practice, Consent & age policy for adult content, Now, Contact…
 13. **Navigation:** which links go in the header, in order.
 14. **Custom pages or features** beyond the built-ins (a booking button, a landing page, a newsletter link…).
