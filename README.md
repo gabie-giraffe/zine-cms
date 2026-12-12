@@ -5,7 +5,7 @@ The engine for zine-style timeline blogs on [Astro](https://astro.build). A zine
 ```
 my-zine/
   core/       ← this repo
-  content/    Posts/ (any subfolders, e.g. 2026/12/), Gallery/, Pages/, Attachments/
+  content/    Posts/ (any subfolders, e.g. 2026/12/), Gallery/, Pages/, Snippets/, Attachments/
   theme/      theme.config.mjs + theme.css
   src/        zine.config.mjs, content.config.ts, custom pages
   public/

@@ -19,7 +19,7 @@ zine-cms is the engine behind zine-style timeline blogs built with [Astro](https
 ```
 my-zine/
   core/          zine-cms (this repo), as a git submodule or copy
-  content/       the writing: Posts/, Gallery/, Pages/, Attachments/
+  content/       the writing: Posts/, Gallery/, Pages/, Snippets/, Attachments/
   theme/         the look: theme.config.mjs + theme.css (optional; falls back to core/theme)
   src/           zine.config.mjs, content.config.ts, and any custom pages/components
   public/        static files (favicon, robots.txt…)

@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Reusable snippets
+
+- **New `content/Snippets/` folder** for text used in several places. `![[Snippet name]]` in any post, page or gallery item pastes the snippet's text in at sync time, so it's edited in one place. Obsidian shows the same embed.
+- Snippets are never published on their own; `publish: false` and `forbidTags` apply to them. Snippets can embed snippets; loops are cut with a warning.
+- Embeds of other notes are still removed, with a warning that now points to `content/Snippets/`.
+
 ## v1.2.0 (2026-12-11)
 
 ### Scheduled posts

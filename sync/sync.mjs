@@ -9,6 +9,7 @@
  *     Gallery/      → art gallery items (if the zine has `gallery: true`)
  *     Pages/        → About, policies, etc.
  *     Attachments/  → images, audio, video the notes embed (any subfolder of content/ works)
+ *     Snippets/     → reusable bits of text: `![[Snippet name]]` in any note pastes its body in (never published on its own)
  *
  * Obsidian-style notes work as-is: ![[embeds]], [[wikilinks]], callouts, %%comments%%.
  * Every note is published unless its frontmatter says `publish: false`.
@@ -46,6 +47,37 @@ export function runSync({ root, contentDir = 'content', forbidTags = [], maxMedi
   const rel = (p) => path.relative(SRC, p);
 
   if (!fs.existsSync(SRC)) fs.mkdirSync(SRC, { recursive: true });
+
+  // ---------- snippets: reusable text, pasted in wherever a note embeds it ----------
+  // content/Snippets/Get involved.md → `![[Get involved]]` (by file name, `title:` or `aliases:`, any letter case).
+  const snippets = new Map();
+  const snippetDir = path.join(SRC, 'Snippets');
+  if (fs.existsSync(snippetDir)) {
+    for (const file of walk(snippetDir)) {
+      if (!/\.(md|mdx)$/i.test(file)) continue;
+      const { data, body } = parseFrontmatter(fs.readFileSync(file, 'utf8'), file);
+      if (data.publish === false) continue;
+      const bad = normTags(data.tags).filter((t) => FORBID.includes(t));
+      if (bad.length) throw new Error(`${rel(file)} is tagged ${bad.map((t) => '#' + t).join(', ')}, which this zine forbids. Nothing was synced.`);
+      const snip = { file, body: body.trim() };
+      const name = path.basename(file).replace(/\.(md|mdx)$/i, '');
+      for (const k of [name, data.title, ...[].concat(data.aliases || [])]) if (k) snippets.set(String(k).trim().toLowerCase(), snip);
+    }
+  }
+  // Replace `![[Snippet]]` embeds with the snippet's text, before any other processing, so links, media and
+  // callouts inside snippets work as in any note. Snippets can embed other snippets (a loop is reported and cut).
+  const inlineSnippets = (text, file, chain = []) =>
+    outsideCode(text, (t) =>
+      t.replace(/!\[\[([^\]|#^]+)(?:[#^][^\]|]*)?(?:\|[^\]]*)?\]\]/g, (m, target) => {
+        const snip = snippets.get(target.trim().toLowerCase());
+        if (!snip || MEDIA.test(target.trim())) return m; // media and other notes: handled later
+        if (chain.includes(snip.file)) {
+          warn(`${rel(file)}: snippet ![[${target.trim()}]] embeds itself (through ${chain.map(rel).join(' → ')}); left out`);
+          return '';
+        }
+        return inlineSnippets(snip.body, snip.file, [...chain, snip.file]);
+      }),
+    );
 
   // ---------- collect notes ----------
   const notes = [];
@@ -111,7 +143,7 @@ export function runSync({ root, contentDir = 'content', forbidTags = [], maxMedi
   const outputs = new Map(); // absolute output path → text
   for (const n of notes) {
     const ctx = { note: n };
-    let body = n.body.replace(/%%[\s\S]*?%%/g, '');
+    let body = inlineSnippets(n.body, n.file, [n.file]).replace(/%%[\s\S]*?%%/g, '');
     body = outsideCode(body, (t) => t.replace(/==(?=\S)([^=\n]+?)(?<=\S)==/g, '<mark>$1</mark>')); // ==highlight==
     body = body.replace(/^>\s*\[!(\w+)\][+-]?\s*(.*)$/gm, (m, type, title) => `> **${title || type[0].toUpperCase() + type.slice(1)}**\n>`);
     body = body.replace(/!\[\[([^\]|#^]+)(?:[#^][^\]|]*)?(?:\|([^\]]*))?\]\]/g, (m, target, alt) => embed(ctx, target.trim(), alt?.trim()));
@@ -210,7 +242,7 @@ export function runSync({ root, contentDir = 'content', forbidTags = [], maxMedi
   // ---------- helpers (closures) ----------
   function embed(ctx, target, alt) {
     if (!MEDIA.test(target)) {
-      warn(`${rel(ctx.note.file)}: note embed ![[${target}]] removed (embedding other notes isn't supported)`);
+      warn(`${rel(ctx.note.file)}: note embed ![[${target}]] removed (only notes in content/Snippets can be embedded)`);
       return '';
     }
     const url = copyMedia(ctx, target);

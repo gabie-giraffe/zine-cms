@@ -7,6 +7,7 @@ content/
   Posts/          timeline entries
   Gallery/        art pieces (only shown if the zine has `gallery: true`)
   Pages/          standalone pages: About, Content usage, Privacy…
+  Snippets/       reusable text, pasted in wherever a note embeds it with ![[Name]]
   Attachments/    images, audio, video and PDFs that notes embed
 ```
 
@@ -111,9 +112,34 @@ A scheduled post isn't secret: anyone can open its address or find it in the ind
 | `==highlighted==` | highlighted text |
 | `> [!note] Title` | blockquote with a bold title |
 | `%%private comment%%` | removed |
-| `![[Some other note]]` (embedding a note) | removed, with a warning |
+| `![[Get involved]]` (a note in `content/Snippets/`) | that snippet's text, pasted in. See [Reusable snippets](#reusable-snippets) |
+| `![[Some other note]]` (embedding any other note) | removed, with a warning |
 
 Regular markdown works too: `![alt](Attachments/photo.jpg)`, `[text](Other%20note.md)`, tables, code blocks, footnotes. Raw HTML is allowed.
+
+## Reusable snippets
+
+Text you want in several places, like a sign-up blurb or a "Get involved" section, can live in one note in `content/Snippets/`. Embed it anywhere with Obsidian's note embed:
+
+```markdown
+<!-- content/Posts/2027/01/2027-01-10 February dojo.md -->
+…the rest of the post…
+
+![[Get involved]]
+```
+
+```markdown
+<!-- content/Snippets/Get involved.md -->
+## Get involved
+
+Want to help make the dojos happen? …
+```
+
+- The sync pastes the snippet's text in place of the embed, so editing the snippet updates every post and page that uses it, at the next build (or right away in `npm run dev`). Obsidian shows the embed too.
+- Snippets are never published on their own. Their frontmatter is ignored, apart from `title:` and `aliases:` (extra names to embed them by), `publish: false` (embeds then stay empty) and `tags:` (checked against `forbidTags`).
+- Links, images and callouts inside a snippet work as in any note. Links resolve as if they were written in the embedding note.
+- A snippet can embed another snippet. One that ends up embedding itself is left out, with a warning.
+- Embedding a heading or block of a snippet (`![[Get involved#Roles]]`) pastes the whole snippet.
 
 ## Links between notes
 
