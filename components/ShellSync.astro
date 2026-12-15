@@ -11,6 +11,9 @@
 // applied by overriding the --shell-* variables on the header/footer, so theme styles for the shell keep working.
 // Fonts stay the shell's: changing them would change the header's height and make the page jump while scrolling.
 // If an entry's text and background are too close to read, the header/footer use black or white text instead.
+// Looks are read from computed styles, so they are only trusted once the stylesheets have applied: an entry
+// that still has no background (Safari can run this before the CSS is in) gives no look, and everything is
+// read again when the page finishes loading and when it is shown again from the back/forward cache.
 ---
 
 <script>
@@ -31,7 +34,7 @@
 
   // ---- looks ----
   type Look = { key: string; vars: Record<string, string>; image: string; size: string; position: string };
-  const cache = new WeakMap<Element, Look>();
+  let cache = new WeakMap<Element, Look>();
 
   // Resolve any CSS colour (hex, names, color-mix…) to [r, g, b] by letting the browser compute it.
   const probe = document.createElement('span');
@@ -43,6 +46,7 @@
     const c = getComputedStyle(probe).color; // "rgb(r, g, b)" or, for color-mix(), "color(srgb r g b)" in 0–1
     const m = c.match(/[\d.]+/g);
     if (!m || m.length < 3) return null;
+    if (m.length >= 4 && Number(m[3]) === 0) return null; // fully transparent: no colour to speak of
     const scale = c.startsWith('color(') ? 255 : 1;
     return m.slice(0, 3).map((n) => Number(n) * scale);
   }
@@ -58,12 +62,14 @@
     return (x + 0.05) / (y + 0.05);
   }
 
-  function lookOf(article: HTMLElement): Look {
+  function lookOf(article: HTMLElement): Look | null {
     const hit = cache.get(article);
     if (hit) return hit;
     const cs = getComputedStyle(article);
     const v = (name: string) => cs.getPropertyValue(name).trim();
-    const bg = cs.backgroundColor || v('--e-bg');
+    const bg = rgb(cs.backgroundColor) ? cs.backgroundColor : v('--e-bg');
+    // No background yet: the theme's CSS hasn't applied. Keep the shell's own look for now (and don't cache).
+    if (!bg || !rgb(bg)) return null;
     let fg = v('--e-fg') || cs.color;
     let accent = v('--e-accent') || fg;
     const bgRgb = rgb(bg);
@@ -80,13 +86,11 @@
       '--shell-muted': `color-mix(in srgb, ${fg} 68%, ${bg})`,
       '--shell-line': `color-mix(in srgb, ${fg} 18%, transparent)`,
     };
-    const look = {
-      key: `${article.id}|${article.className}|${article.getAttribute('style') ?? ''}`,
-      vars,
-      image: cs.backgroundImage,
-      size: cs.backgroundSize,
-      position: cs.backgroundPosition,
-    };
+    const image = cs.backgroundImage;
+    const size = cs.backgroundSize;
+    const position = cs.backgroundPosition;
+    // The key is what actually gets applied, so a look read again with different values is re-applied.
+    const look = { key: JSON.stringify([vars, image, size, position]), vars, image, size, position };
     cache.set(article, look);
     return look;
   }
@@ -135,11 +139,11 @@
       const bottom = (footer?.getBoundingClientRect().top ?? innerHeight) - 1;
       const h = entryAt(top, list);
       const f = entryAt(bottom, list);
-      apply(header, h ? lookOf(h) : null);
-      apply(footer, f ? lookOf(f) : null);
+      apply(header, h && lookOf(h));
+      apply(footer, f && lookOf(f));
       // The space after the last entry ("— the beginning —", loading) continues that entry's look.
       const last = list[list.length - 1];
-      apply(tail, last ? lookOf(last) : null);
+      apply(tail, last && lookOf(last));
     } else if (list.length === 1) {
       const look = lookOf(list[0]);
       apply(header, look);
@@ -158,6 +162,18 @@
     });
   };
   update();
+  // Read every look again once the stylesheets (and background images) are in, and when Safari restores the
+  // page from its back/forward cache.
+  const refresh = () => {
+    cache = new WeakMap();
+    measure();
+    update();
+  };
+  if (document.readyState !== 'complete') addEventListener('load', refresh, { once: true });
+  addEventListener('pageshow', (e) => {
+    if (e.persisted) refresh();
+  });
+  document.fonts?.ready.then(measure);
   addEventListener('scroll', schedule, { passive: true });
   addEventListener('resize', schedule);
   // Entries added while scrolling, or a filter applied, change what's on screen.
