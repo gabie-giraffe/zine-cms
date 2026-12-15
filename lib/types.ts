@@ -37,6 +37,35 @@ export interface SiteConfig {
   timeZone?: string;
   /** Turns on the events calendar: posts with an `event:` appear at `/calendar/` and in `/events.ics`. */
   events?: EventsConfig;
+  /** Google Analytics (GA4), with a cookie consent banner by default. Off when absent or `id` is empty. */
+  googleAnalytics?: GoogleAnalyticsConfig;
+}
+
+/** Google Analytics and its cookie consent banner. */
+export interface GoogleAnalyticsConfig {
+  /** GA4 measurement ID, e.g. "G-XXXXXXXXXX". Empty turns analytics off. */
+  id: string;
+  /** Ask visitors first, with a banner; nothing loads until they accept. Default true. */
+  consent?: boolean;
+  /** The banner's text, written by each zine. Required when `consent` is on. */
+  banner?: ConsentBannerCopy;
+}
+
+export interface ConsentBannerCopy {
+  /** The banner's message, plain text. */
+  message: string;
+  /** Accept button. */
+  accept: string;
+  /** Decline button. */
+  decline: string;
+  /** Footer link that reopens the banner, so visitors can change their mind. */
+  settings: string;
+  /** Optional link after the message, e.g. "/privacy/". */
+  privacyHref?: string;
+  /** Text of that link. Default: the address. */
+  privacyLabel?: string;
+  /** Name screen readers announce for the banner. Default: the message. */
+  label?: string;
 }
 
 /** The optional events calendar module. */

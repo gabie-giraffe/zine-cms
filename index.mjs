@@ -9,6 +9,7 @@
 //  - points `@zine/site` at the zine's src/ and `@zine/theme` at its theme/ (or the default theme here)
 //  - adds the blog routes, unless the zine has its own file for that route in src/pages/
 //  - adds the events calendar and /events.ics when the zine sets `events`
+//  - adds Google Analytics, behind a cookie consent banner unless turned off (`googleAnalytics`)
 //  - opens links to other sites in a new tab (posts, pages, snippets)
 //  - writes /sitemap.xml after `astro build` (and points the built robots.txt at it), unless `indexable: false`
 import fs from 'node:fs';
@@ -22,6 +23,7 @@ const CORE = path.dirname(fileURLToPath(import.meta.url));
 
 /** @param {import('./lib/types').SiteConfig} site */
 export default function zine(site) {
+  checkGoogleAnalytics(site.googleAnalytics);
   /** Set in astro:config:setup, used once the build is done. */
   let built = { siteUrl: site.url, base: '/', keepOtherSitemaps: false };
 
@@ -115,6 +117,17 @@ export default function zine(site) {
       },
     },
   };
+}
+
+/** A zine with Google Analytics and the consent banner must write the banner's text itself. */
+function checkGoogleAnalytics(ga) {
+  if (!ga?.id?.trim() || ga.consent === false) return;
+  const missing = ['message', 'accept', 'decline', 'settings'].filter((k) => !ga.banner?.[k]?.trim?.());
+  if (missing.length)
+    throw new Error(
+      `zine-cms: googleAnalytics has a consent banner but no ${missing.map((k) => `banner.${k}`).join(', ')}. ` +
+        'Write the banner text in src/zine.config.mjs (see docs/configuration.md#google-analytics), or set consent: false.',
+    );
 }
 
 function hasOwnPage(root, pattern) {

@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Google Analytics, with a cookie consent banner
+
+- **New `googleAnalytics` setting** adds Google Analytics (GA4) with your measurement ID. See [Configuration](docs/configuration.md#google-analytics).
+- **A cookie consent banner comes with it by default.** Google's script loads only after a visitor accepts, and their choice is remembered in their browser. A footer link reopens the banner; declining after accepting stops tracking and removes the cookies. `consent: false` turns the banner off and loads analytics on every page.
+- **Each zine writes the banner's text** (`banner.message`, `accept`, `decline`, `settings`, and an optional privacy link). The build stops with a clear message if it's missing.
+- Nothing is sent to Google from `npm run dev`.
+
 ### External links open in a new tab
 
 - **Links to other sites now open in a new tab**, with `rel="noopener"`. This covers markdown links and bare URLs in posts, pages and snippets. Links within the zine (including `[[wikilinks]]`) and links to the zine's own domain (`site.url`) are unchanged. Raw HTML `<a>` tags are left as written.

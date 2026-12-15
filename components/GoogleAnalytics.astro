@@ -1,0 +1,124 @@
+---
+// Google Analytics (GA4), with an optional cookie consent banner. Set up with `googleAnalytics` in the zine's
+// src/zine.config.mjs. The zine writes the banner's text; this component only handles the mechanics:
+//  - consent on (default): Google's script loads only after the visitor accepts. The choice is remembered in
+//    this browser. "Cookie settings" in the footer reopens the banner; declining after accepting stops tracking
+//    and removes Google Analytics' cookies.
+//  - consent off: the script loads on every page.
+//  - nothing loads in `astro dev`, so testing doesn't count as visits. The banner still shows there.
+import type { SiteConfig } from '../lib/types';
+
+interface Props {
+  site: SiteConfig;
+}
+const ga = Astro.props.site.googleAnalytics;
+const id = ga?.id?.trim();
+const consent = ga?.consent !== false;
+const b = ga?.banner;
+const dev = import.meta.env.DEV;
+---
+
+{
+  id && (
+    <>
+      <script is:inline define:vars={{ id, consent, dev }}>
+        (() => {
+          const KEY = 'zine-analytics-consent'; // 'granted' | 'denied'
+          let loaded = false;
+          const load = () => {
+            if (loaded) return;
+            loaded = true;
+            if (dev) return console.info('[zine-cms] Google Analytics would load here (skipped in dev).');
+            window.dataLayer = window.dataLayer || [];
+            window.gtag = function () {
+              window.dataLayer.push(arguments);
+            };
+            gtag('js', new Date());
+            gtag('config', id);
+            const s = document.createElement('script');
+            s.async = true;
+            s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(id);
+            document.head.append(s);
+          };
+          const clearCookies = () => {
+            const host = location.hostname.split('.');
+            const domains = [''];
+            for (let i = 0; i < host.length - 1; i++) domains.push('; domain=.' + host.slice(i).join('.'));
+            for (const c of document.cookie.split(';')) {
+              const name = c.split('=')[0].trim();
+              if (name === '_ga' || name.startsWith('_ga_') || name === '_gid')
+                for (const d of domains) document.cookie = name + '=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/' + d;
+            }
+          };
+          let choice = null;
+          try {
+            choice = localStorage.getItem(KEY);
+          } catch {}
+          window.__zineAnalytics = {
+            KEY,
+            choice,
+            accept() {
+              try {
+                localStorage.setItem(KEY, 'granted');
+              } catch {}
+              load();
+            },
+            decline() {
+              try {
+                localStorage.setItem(KEY, 'denied');
+              } catch {}
+              if (loaded && window.gtag) {
+                gtag('consent', 'update', { analytics_storage: 'denied' });
+                window['ga-disable-' + id] = true;
+              }
+              clearCookies();
+            },
+          };
+          if (!consent || choice === 'granted') load();
+        })();
+      </script>
+
+      {consent && b && (
+        <div class="cookie-banner" data-cookie-banner role="region" aria-label={b.label ?? b.message} hidden>
+          <p class="cookie-banner-message">
+            {b.message}
+            {b.privacyHref && (
+              <>
+                {' '}
+                <a href={b.privacyHref}>{b.privacyLabel ?? b.privacyHref}</a>
+              </>
+            )}
+          </p>
+          <div class="cookie-banner-actions">
+            <button type="button" data-cookie-decline>
+              {b.decline}
+            </button>
+            <button type="button" data-cookie-accept>
+              {b.accept}
+            </button>
+          </div>
+        </div>
+      )}
+    </>
+  )
+}
+
+{
+  id && consent && (
+    <script>
+      const banner = document.querySelector<HTMLElement>('[data-cookie-banner]');
+      const api = (window as any).__zineAnalytics;
+      if (banner && api) {
+        const hide = () => (banner.hidden = true);
+        if (api.choice !== 'granted' && api.choice !== 'denied') banner.hidden = false;
+        banner.querySelector('[data-cookie-accept]')?.addEventListener('click', () => (api.accept(), hide()));
+        banner.querySelector('[data-cookie-decline]')?.addEventListener('click', () => (api.decline(), hide()));
+        for (const btn of document.querySelectorAll('[data-cookie-settings]'))
+          btn.addEventListener('click', () => {
+            banner.hidden = false;
+            banner.querySelector<HTMLElement>('[data-cookie-accept]')?.focus();
+          });
+      }
+    </script>
+  )
+}

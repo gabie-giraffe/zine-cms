@@ -507,3 +507,67 @@ main:has(> [data-timeline]) {
     scroll-behavior: auto !important;
   }
 }
+
+/* Cookie consent banner (components/GoogleAnalytics.astro): floats above the footer. */
+.cookie-banner {
+  position: fixed;
+  left: var(--gutter);
+  right: var(--gutter);
+  bottom: calc(var(--footer-h, 0px) + 1rem);
+  z-index: 30;
+  max-width: 34rem;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--shell-line);
+  border-radius: 12px;
+  background: var(--shell-bg);
+  color: var(--shell-fg);
+  font: 0.85rem/1.5 var(--shell-font);
+  box-shadow: 0 6px 24px #0003;
+}
+.cookie-banner[hidden] {
+  display: none;
+}
+.cookie-banner-message {
+  flex: 1 1 16rem;
+  margin: 0;
+}
+.cookie-banner-message a {
+  color: var(--shell-accent);
+}
+.cookie-banner-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+/* Both choices look equally easy to pick. */
+.cookie-banner button {
+  font: inherit;
+  padding: 0.5rem 1rem;
+  border: 1.5px solid var(--shell-accent);
+  border-radius: 99px;
+  background: transparent;
+  color: var(--shell-fg);
+  cursor: pointer;
+}
+.cookie-banner button[data-cookie-accept] {
+  background: var(--shell-accent);
+  color: var(--shell-bg);
+}
+/* Footer "Cookie settings": looks like the other footer links. */
+.shell-footer .cookie-settings {
+  font: inherit;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.shell-footer .cookie-settings:hover {
+  color: var(--shell-fg);
+  text-decoration: underline;
+  text-decoration-color: var(--shell-accent);
+}

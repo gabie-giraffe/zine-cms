@@ -45,6 +45,7 @@ export default {
 | `forbidTags` | | `[]` | If any note in `content/` carries one of these tags, the sync stops and publishes nothing |
 | `timeZone` | | `'UTC'` | The zine's IANA time zone, e.g. `'America/Vancouver'`. A scheduled post joins the timeline at its date and time there. Visitors see dates and times converted to their own time zone. An event held elsewhere can name its own with `event.timeZone`. See [wall-clock time](frontmatter.md#wall-clock-time) |
 | `events` | | none | Turns on the events calendar (`/calendar/` and `/events.ics`), e.g. `{}`. See [Events and the calendar](events.md) |
+| `googleAnalytics` | | none | Adds Google Analytics, behind a cookie consent banner by default. See [Google Analytics](#google-analytics) |
 
 You can export more things from this file for your own pages to use. The hypnotherapy zine, for example, exports a `booking` object:
 
@@ -59,3 +60,47 @@ import { booking } from '../zine.config.mjs';
 ```
 
 The settings file is plain JavaScript (`.mjs`) so the `npm run sync` command can read it without a build step.
+
+## Google Analytics
+
+```js
+googleAnalytics: {
+  id: 'G-XXXXXXXXXX',
+  consent: true, // the default: ask first
+  banner: {
+    message: 'This site uses cookies from Google Analytics to understand how visitors find and use it.',
+    accept: 'Accept',
+    decline: 'Decline',
+    settings: 'Cookie settings',
+    privacyHref: '/privacy/',
+    privacyLabel: 'Privacy',
+  },
+},
+```
+
+| Option | Required | Default | What it does |
+|---|---|---|---|
+| `id` | yes | | Your GA4 measurement ID. Empty turns analytics off, so you can keep the block in place |
+| `consent` | | `true` | `true` shows a cookie consent banner, and Google's script loads only after the visitor accepts. `false` loads it on every page with no banner |
+| `banner` | with `consent` | | The banner's text. Each zine writes its own; the build stops if it's missing. See below |
+
+`banner` fields:
+
+| Field | Required | What it is |
+|---|---|---|
+| `message` | yes | The banner's text (plain text) |
+| `accept` | yes | Accept button |
+| `decline` | yes | Decline button |
+| `settings` | yes | Footer link that reopens the banner, so visitors can change their mind |
+| `privacyHref` | | A link after the message, e.g. `'/privacy/'` |
+| `privacyLabel` | | That link's text. Default: the address |
+| `label` | | Name screen readers announce for the banner. Default: the message |
+
+How it behaves:
+
+- **The choice is remembered** in the visitor's browser. The banner doesn't come back until they click the footer's settings link.
+- **Declining after accepting** stops tracking right away and removes Google Analytics' cookies.
+- **Both buttons look equally easy to pick**, as privacy laws like the GDPR expect. The banner uses the `--shell-*` colours, so it fits any theme; restyle it with `.cookie-banner` in `theme.css`.
+- **Nothing is sent from `npm run dev`**, so testing doesn't count as visits. The banner still shows, and accepting logs a note in the browser console.
+- Describe Google Analytics on your privacy page.
+

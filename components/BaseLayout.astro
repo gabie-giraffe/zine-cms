@@ -4,6 +4,7 @@ import '../styles/entry.css';
 import type { SiteConfig } from '../lib/types';
 import AgeGate from './AgeGate.astro';
 import ShellSync from './ShellSync.astro';
+import GoogleAnalytics from './GoogleAnalytics.astro';
 
 interface Props {
   site: SiteConfig;
@@ -25,6 +26,8 @@ const img = image ?? site.defaultCover;
 const ogImage = img ? new URL(img, site.url).href : undefined;
 const robots = noindex || site.indexable === false ? 'noindex, nofollow' : 'index, follow';
 const here = Astro.url.pathname;
+const ga = site.googleAnalytics;
+const cookieSettings = ga?.id?.trim() && ga.consent !== false ? ga.banner?.settings : undefined;
 ---
 
 <!doctype html>
@@ -75,6 +78,11 @@ const here = Astro.url.pathname;
         {footerPages.map((p) => <a href={`/${p.id}/`}>{p.data.title}</a>)}
         <a href="/archive/">Index</a>
         <a href="/rss.xml">RSS</a>
+        {cookieSettings && (
+          <button type="button" class="cookie-settings" data-cookie-settings>
+            {cookieSettings}
+          </button>
+        )}
       </nav>
       {
         site.social && site.social.length > 0 && (
@@ -89,6 +97,7 @@ const here = Astro.url.pathname;
       }
       <p>© {new Date().getFullYear()} {site.author ?? site.name}</p>
     </footer>
+    <GoogleAnalytics site={site} />
     <ShellSync />
     <script>
       import { clearDueBadges } from '../lib/clock';
