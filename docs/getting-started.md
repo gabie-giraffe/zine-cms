@@ -31,7 +31,6 @@ git submodule add https://github.com/<you>/zine-cms.git core
   "dependencies": {
     "astro": "^7.4.14",
     "@astrojs/mdx": "^8.1.6",
-    "@astrojs/sitemap": "^3.7.7",
     "zine-cms": "*"
   }
 }
@@ -44,14 +43,13 @@ git submodule add https://github.com/<you>/zine-cms.git core
 ```ts
 import { defineConfig } from 'astro/config';
 import mdx from '@astrojs/mdx';
-import sitemap from '@astrojs/sitemap';
 import zine from 'zine-cms';
 import site from './src/zine.config.mjs';
 
 export default defineConfig({
   site: site.url,
   trailingSlash: 'always',
-  integrations: [zine(site), mdx(), sitemap({ filter: (p) => !p.includes('/fragment/') })],
+  integrations: [zine(site), mdx()],
 });
 ```
 
@@ -112,6 +110,8 @@ public/media/
 User-agent: *
 Disallow: /fragment/
 ```
+
+Don't add a `Sitemap:` line: the build adds one pointing to the zine's `/sitemap.xml`. See [Sitemap and robots.txt](pages-and-routes.md#sitemap-and-robotstxt).
 
 ## 3. Add content
 

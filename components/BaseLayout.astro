@@ -12,11 +12,12 @@ interface Props {
   image?: string;
   type?: 'website' | 'article';
   noindex?: boolean;
+  sitemap?: boolean; // false leaves the page out of /sitemap.xml (it can still be indexed)
   bare?: boolean; // hides the header (custom pages only; core routes always show it)
   footerPages?: { id: string; data: { title: string } }[];
 }
 
-const { site, title, description, image, type = 'website', noindex = false, bare = false, footerPages = [] } = Astro.props;
+const { site, title, description, image, type = 'website', noindex = false, sitemap = true, bare = false, footerPages = [] } = Astro.props;
 const fullTitle = title ? `${title} · ${site.name}` : site.name;
 const desc = description ?? site.tagline ?? '';
 const canonical = new URL(Astro.url.pathname, site.url).href;
@@ -35,6 +36,7 @@ const here = Astro.url.pathname;
     <meta name="description" content={desc} />
     <link rel="canonical" href={canonical} />
     <meta name="robots" content={robots} />
+    {!sitemap && <meta name="zine-sitemap" content="exclude" />}
     {site.adult && <meta name="rating" content="adult" />}
     <meta property="og:site_name" content={site.name} />
     <meta property="og:title" content={title ?? site.name} />

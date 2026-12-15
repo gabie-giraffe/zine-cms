@@ -39,7 +39,7 @@ export default {
 | `social` | | `[]` | Footer links to your profiles, marked `rel="me"` (Mastodon uses this to verify you) |
 | `adult` | | `false` | `true` shows an age confirmation before the zine (remembered per browser) and adds adult rating meta |
 | `minAge` | | `18` | The age the gate asks visitors to confirm, e.g. `19` where that's the age of majority. Raising it asks returning visitors again |
-| `indexable` | | `true` | `false` asks search engines not to index the zine |
+| `indexable` | | `true` | `false` asks search engines not to index the zine, and skips `/sitemap.xml` (see [Sitemap and robots.txt](pages-and-routes.md#sitemap-and-robotstxt)) |
 | `defaultCover` | | none | Social preview image for pages without their own `cover`, e.g. `'/og.png'` from `public/` |
 | `releaseName` | | none | Short name used by `npm run release`, e.g. `'gso'` → `releases/gso-2026-12-09T0801.zip` |
 | `forbidTags` | | `[]` | If any note in `content/` carries one of these tags, the sync stops and publishes nothing |

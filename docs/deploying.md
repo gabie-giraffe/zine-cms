@@ -79,7 +79,6 @@ Cloudflare Pages and Netlify both have free plans and build from a git repositor
 Then:
 
 - set `url` in `src/zine.config.mjs` to the real domain
-- add `Sitemap: https://<domain>/sitemap-index.xml` to `public/robots.txt` if the zine should be found
 - keep media files under 25 MB (Cloudflare Pages' per-file limit)
 
 ## The core as a git submodule
@@ -109,6 +108,8 @@ npm install
 npm run build      # check nothing broke
 git commit -am "Update zine-cms"
 ```
+
+Before committing, read `core/CHANGELOG.md` for every version since the zine's last update. Entries marked **Breaking** or **Upgrading** list changes to make in the zine itself (outside `core/`), such as renamed frontmatter or a package that's no longer needed.
 
 Hosts fetch public submodules automatically. A private core needs a deploy key or token on the host.
 

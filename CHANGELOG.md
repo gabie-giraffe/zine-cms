@@ -8,6 +8,16 @@
 - Snippets are never published on their own; `publish: false` and `forbidTags` apply to them. Snippets can embed snippets; loops are cut with a warning.
 - Embeds of other notes are still removed, with a warning that now points to `content/Snippets/`.
 
+### Built-in sitemap
+
+- **Every zine now gets `/sitemap.xml`** from `npm run build`, with no setup. It lists every built page, including your own `src/pages/`, and leaves out:
+  - `noindex` pages and the timeline's fragments
+  - scheduled entries, until the first build after their publish date
+  - everything, when the zine has `indexable: false`
+- **The built `robots.txt` points to it.** A `Sitemap:` line is added to the copy in `dist/` (or a basic `robots.txt` is created); `public/robots.txt` isn't changed.
+- **New `sitemap` prop on `ZineLayout`:** `sitemap={false}` keeps a custom page out of the sitemap without hiding it from search engines.
+- **Upgrading:** nothing is required. `@astrojs/sitemap` can stay, but it's no longer needed: remove `sitemap()` from `astro.config.ts`, `@astrojs/sitemap` from `package.json`, and any `Sitemap: …/sitemap-index.xml` line from `public/robots.txt`. Once it's gone, the build drops that stale line from `robots.txt` by itself. A zine with its own `src/pages/sitemap.xml` keeps it.
+
 ## v1.2.0 (2026-12-11)
 
 ### Scheduled posts

@@ -16,8 +16,38 @@
 | `/calendar/` | Events calendar: month grid, upcoming and past events (if `events` is set; address from `events.path`). See [Events and the calendar](events.md) |
 | `/events.ics` | The events as a calendar subscription feed (if `events` is set and `events.ics` isn't `false`) |
 | `/rss.xml` | RSS feed |
-| `/sitemap-index.xml` | Sitemap (from `@astrojs/sitemap`) |
+| `/sitemap.xml` | Sitemap for search engines, written by `npm run build`. See [Sitemap and robots.txt](#sitemap-and-robotstxt) |
 | `/timeline.json`, `/fragment/<slug>/` | Used by the timeline while scrolling; not for visitors |
+
+## Sitemap and robots.txt
+
+Every zine gets a sitemap with no setup. At the end of `npm run build`, zine-cms writes `dist/sitemap.xml` from the pages that were actually built, using `url` from `src/zine.config.mjs` as the address. It isn't made by `astro dev`.
+
+**What it lists:** every built page, including your own pages in `src/pages/`, except:
+
+- the error pages (`404`, `500`)
+- pages with `noindex` (the `noindex` prop on `ZineLayout`, or any `<meta name="robots">` containing `noindex`), which includes the timeline's `/fragment/…` pages
+- pages with `sitemap={false}` on `ZineLayout`
+- scheduled entries: a post whose `published-on` is still to come stays out until the first build after that date
+
+**When there's no sitemap:**
+
+- `indexable: false`: the zine asks search engines to stay away, so no sitemap is written
+- no `url` in `src/zine.config.mjs`: the build warns and skips it
+- the zine has its own `src/pages/sitemap.xml.ts` (or similar): yours is kept, and zine-cms writes nothing
+
+**robots.txt:** search engines find the sitemap through a `Sitemap:` line in `robots.txt`, so the build adds `Sitemap: <url>/sitemap.xml` to the copy in `dist/`. Your `public/robots.txt` stays as you wrote it, without that line. If the zine has no `public/robots.txt`, a basic one is created in `dist/`:
+
+```
+User-agent: *
+Disallow: /fragment/
+
+Sitemap: https://my-zine.example/sitemap.xml
+```
+
+You can also submit `https://<domain>/sitemap.xml` in Google Search Console or Bing Webmaster Tools, but it isn't required.
+
+**Don't add `@astrojs/sitemap`.** zine-cms already makes the sitemap. Zines set up with it before can remove it; the upgrade steps are in the [changelog](../CHANGELOG.md) under "Built-in sitemap".
 
 ## Add your own pages
 
@@ -45,7 +75,8 @@ import ZineLayout from 'zine-cms/layouts/ZineLayout.astro';
 | `description` | Meta description / link preview text |
 | `image` | Social preview image |
 | `type` | `'website'` (default) or `'article'` |
-| `noindex` | `true` asks search engines to skip this page |
+| `noindex` | `true` asks search engines to skip this page (and leaves it out of the sitemap) |
+| `sitemap` | `false` leaves the page out of `/sitemap.xml` while still letting search engines index it |
 | `bare` | `true` hides the header, for a standalone feel (core routes never use it) |
 
 Useful classes: `.page` (a centred column of text) and `.page-wide` (a wider column).

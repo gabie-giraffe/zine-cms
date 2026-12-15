@@ -4,7 +4,7 @@ This repository is **zine-cms**, the engine for zine-style timeline blogs built 
 
 **Where you are matters:**
 - **In the zine-cms repository itself:** you may be asked to change the engine or to scaffold a new zine. For a new zine, follow this guide.
-- **In a zine, where this file is at `core/AGENTS.md`:** don't edit anything under `core/`. Changes there are lost when the submodule updates. Engine changes are made in the zine-cms repository, then pulled into each zine with `git submodule update --remote core`. Use this guide only if the user asks you to create another zine.
+- **In a zine, where this file is at `core/AGENTS.md`:** don't edit anything under `core/`. Changes there are lost when the submodule updates. Engine changes are made in the zine-cms repository, then pulled into each zine with `git submodule update --remote core`. Use this guide only if the user asks you to create another zine, or to update a zine's core (see "Updating a zine's core" below).
 
 Read before scaffolding: `docs/getting-started.md`, `docs/configuration.md` and `docs/themes.md`. They hold the exact file contents and options this guide refers to.
 
@@ -88,11 +88,11 @@ git submodule add https://github.com/<owner>/zine-cms.git core
 Use the templates in `docs/getting-started.md` for:
 - `package.json`: name it after the folder, and include the `release` script from `docs/deploying.md`.
 - `.github/workflows/release.yml`: copy `core/templates/github/workflows/release.yml` unchanged. It builds, publishes a GitHub release and uploads to FTP on every merge to `main` (see "Automatic releases" in `docs/deploying.md`). Ask whether the user wants it; skip it if they host another way.
-- `astro.config.ts`
+- `astro.config.ts`: exactly as in the template. Don't add `@astrojs/sitemap`; zine-cms writes the sitemap itself.
 - `tsconfig.json`
 - `src/content.config.ts`
 - `.gitignore`: add `releases/`.
-- `public/robots.txt`
+- `public/robots.txt`: without a `Sitemap:` line; the build adds it.
 
 **`src/zine.config.mjs`:** fill in every option from the interview, including `releaseName`, `timelineBase`, `gallery`, `adult`, `minAge`, `indexable`, `forbidTags`, `nav`, `social` and `events`. Options are listed in `docs/configuration.md`.
 
@@ -164,6 +164,7 @@ Then preview with `npm run dev` or `npm run preview`. If you can take screenshot
 - each layout, by temporarily setting the sample post's `layout:` (put it back afterwards)
 - for `adult: true`: the age gate appears, shows the right age, and remembers the answer
 - for `events`: the calendar page, an event entry's when/where line, and `/events.ics`
+- `dist/sitemap.xml` lists the timeline, the pages and the sample post with the zine's `url`, and `dist/robots.txt` ends with its `Sitemap:` line. With `indexable: false` there must be no `dist/sitemap.xml`.
 - for an unlinked zine: search the whole zine (outside `core/` and `node_modules/`) for the user's other names, sites and people. There must be no matches.
 
 ## 6. Write the zine's README and report
@@ -183,7 +184,16 @@ Report to the user:
 - anything left as a placeholder (domain, emails, fees)
 - the next steps: review drafts, `git add -A && git commit`, create the remote repository, push, set up hosting (`docs/deploying.md`). If you added the release workflow, list the secrets and variables to add in the repository's settings (`FTP_USERNAME`, `FTP_PASSWORD`, `FTP_HOST`, `FTP_PARENT_DIR`, optional `FTP_PROTOCOL`, `FTP_PORT`, `RELEASE_TIMEZONE`)
 
-## Rules
+# Updating a zine's core
+
+When asked to update a zine to a newer zine-cms:
+
+1. Note the core's current version (`core/package.json`), then run `git submodule update --remote core` (or, for an unlinked zine with a plain copy, copy the new version over `core/`).
+2. Read `core/CHANGELOG.md` from that version up. Apply every **Breaking** and **Upgrading** step to the zine's own files, never to `core/`. Show the user what you changed.
+3. Run `npm install` and `npm run build`. The build must succeed, and the checks in step 5 above that relate to the changes should pass.
+4. Don't commit unless the user asks.
+
+# Rules
 
 - **Don't commit or push** unless the user asks. Ask before creating remote repositories or hosting projects.
 - **Don't edit `core/`** in the new zine. If the engine needs a change, propose it for the zine-cms repository.

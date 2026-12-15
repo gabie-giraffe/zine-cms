@@ -1,6 +1,6 @@
 # zine-cms documentation
 
-zine-cms is the engine behind zine-style timeline blogs built with [Astro](https://astro.build). The engine provides the timeline, entry pages, index, gallery, RSS feed, age gate, an optional events calendar and the content sync. Each zine brings its own content, theme, settings and any custom pages.
+zine-cms is the engine behind zine-style timeline blogs built with [Astro](https://astro.build). The engine provides the timeline, entry pages, index, gallery, RSS feed, sitemap, age gate, an optional events calendar and the content sync. Each zine brings its own content, theme, settings and any custom pages.
 
 | Guide | What's in it |
 |---|---|
@@ -33,3 +33,4 @@ my-zine/
 2. The integration **syncs** `content/` into `.zine/content/`. Along the way it converts Obsidian syntax, keeps only known frontmatter fields, and copies embedded media into `public/media/`. Both outputs are generated and git-ignored. In dev, the sync re-runs whenever a file in `content/` changes.
 3. The integration **adds the routes**: timeline, entry pages, index, pages, gallery, RSS. A route is skipped when the zine has its own file for it in `src/pages/`.
 4. Pages render with the zine's **theme**. The theme's `theme.config.mjs` also decides which layouts posts may use, and the build fails if a post asks for anything else.
+5. After `npm run build`, the integration writes **`sitemap.xml`** from the built pages and points the built `robots.txt` at it.
