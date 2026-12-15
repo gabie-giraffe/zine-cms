@@ -117,6 +117,8 @@ A scheduled post isn't secret: anyone can open its address or find it in the ind
 
 Regular markdown works too: `![alt](Attachments/photo.jpg)`, `[text](Other%20note.md)`, tables, code blocks, footnotes. Raw HTML is allowed.
 
+Links to other sites (`[text](https://…)` and bare URLs) open in a new tab, marked with a small ↗ icon (and "opens in a new tab" for screen readers, in the zine's `lang`). Links within the zine, including `[[wikilinks]]`, open in the same tab. A raw HTML `<a>` tag is left exactly as you wrote it, so use one to choose differently for a single link, e.g. `<a href="https://…">text</a>` opens in the same tab.
+
 ## Reusable snippets
 
 Text you want in several places, like a sign-up blurb or a "Get involved" section, can live in one note in `content/Snippets/`. Embed it anywhere with Obsidian's note embed:

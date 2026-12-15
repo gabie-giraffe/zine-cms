@@ -132,6 +132,8 @@ Every entry is an `<article class="entry layout-<name>">`. A layout block sets t
 
 Use `var(--e-…)` inside layout rules rather than fixed colours, so per-post overrides keep working.
 
+Links to other sites carry `class="external-link"` and show a small "opens in a new tab" icon via `.external-link::after`. Restyle it there, swap the icon by setting `--external-link-icon` to another `url(…)` SVG, or hide it with `display: none`.
+
 A layout that should look like the shell can be empty:
 
 ```css

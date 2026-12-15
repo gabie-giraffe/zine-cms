@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### External links open in a new tab
+
+- **Links to other sites now open in a new tab**, with `rel="noopener"`. This covers markdown links and bare URLs in posts, pages and snippets. Links within the zine (including `[[wikilinks]]`) and links to the zine's own domain (`site.url`) are unchanged. Raw HTML `<a>` tags are left as written.
+- **A small icon marks them**, drawn in the link's colour, plus a hidden "(opens in a new tab)" for screen readers (English, French or Spanish, from `lang`). Themes can restyle or hide it with `.external-link::after`.
+
 ### Reusable snippets
 
 - **New `content/Snippets/` folder** for text used in several places. `![[Snippet name]]` in any post, page or gallery item pastes the snippet's text in at sync time, so it's edited in one place. Obsidian shows the same embed.

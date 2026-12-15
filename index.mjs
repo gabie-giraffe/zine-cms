@@ -9,12 +9,14 @@
 //  - points `@zine/site` at the zine's src/ and `@zine/theme` at its theme/ (or the default theme here)
 //  - adds the blog routes, unless the zine has its own file for that route in src/pages/
 //  - adds the events calendar and /events.ics when the zine sets `events`
+//  - opens links to other sites in a new tab (posts, pages, snippets)
 //  - writes /sitemap.xml after `astro build` (and points the built robots.txt at it), unless `indexable: false`
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { runSync } from './sync/sync.mjs';
 import { writeSitemap } from './lib/sitemap.mjs';
+import { addExternalLinks } from './lib/external-links.mjs';
 
 const CORE = path.dirname(fileURLToPath(import.meta.url));
 
@@ -62,6 +64,8 @@ export default function zine(site) {
             logger.warn('Could not watch content/ for changes; restart `npm run dev` after editing notes.');
           }
         }
+
+        addExternalLinks(config, updateConfig, config.site ?? site.url, site.lang);
 
         updateConfig({
           vite: {
