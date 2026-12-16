@@ -22,7 +22,7 @@ const { site, title, description, image, type = 'website', noindex = false, site
 const fullTitle = title ? `${title} · ${site.name}` : site.name;
 const desc = description ?? site.tagline ?? '';
 const canonical = new URL(Astro.url.pathname, site.url).href;
-const img = image ?? site.defaultCover;
+const img = image ?? site.defaultThumbnail ?? site.defaultCover;
 const ogImage = img ? new URL(img, site.url).href : undefined;
 const robots = noindex || site.indexable === false ? 'noindex, nofollow' : 'index, follow';
 const here = Astro.url.pathname;

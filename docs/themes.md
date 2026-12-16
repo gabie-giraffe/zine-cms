@@ -164,13 +164,61 @@ article.entry.layout-<name>       background, padding
     p.entry-event                 when/where line, for posts with `event:` (.entry-event-label, time, .entry-event-where, .entry-event-cal)
     .entry-body                   the post: p, h2, img, video, audio, blockquote, pre, table, mark, .embed (iframes)
     footer.entry-tags > a         #tags
+  .zine-hero.zine-hero-bottom     `footer-image:` (see below)
 ```
+
+With a `hero:`, a `.zine-hero.zine-hero-top` comes first in the article, before `.entry-inner`. With `overlay-title: true`, the `header.entry-head` moves into it, inside `.zine-hero-title > .zine-hero-title-inner`.
 
 To change the column width for one layout: `.layout-wide .entry-inner { max-width: 60rem; }`.
 
 ### How per-post overrides work
 
 A post's `theme:` values are applied as inline variables on its article: `background` sets `--e-bg`, `text` sets `--e-fg`, `accent` sets `--e-accent`, `font` sets `--e-font`. They override the layout's values, which is why layout rules should use the variables.
+
+### Hero and footer images
+
+`hero:` and `footer-image:` (see [Frontmatter](frontmatter.md#hero-and-footer-images)) render as:
+
+```
+div.zine-hero.zine-hero-top           (or .zine-hero-bottom; plus .is-faded, .has-title, and .in-shell on shell-look pages)
+  img
+  .zine-hero-title > .zine-hero-title-inner > header.entry-head   (overlay-title only)
+```
+
+In an entry or a page with a layout, they reach the article's edges and take the place of its top or bottom padding (the article gets `.has-hero` / `.has-footer-image`). On a page in the shell look, they sit before and after `.page`, full width.
+
+Tune them per layout with variables:
+
+| Variable | Default | Used for |
+|---|---|---|
+| `--hero-cutoff` | none | The most of the picture shown, e.g. `70vh` |
+| `--hero-ratio` | the picture's own | A fixed shape, e.g. `21/9` |
+| `--hero-focus` | `center` | The part kept in view when it's cut |
+| `--hero-fade` | `40%` | How far the fade into the background reaches (when the post sets `fade`) |
+| `--hero-gap` | `2rem` | Space between the picture and the text |
+| `--hero-scrim` | the background at 85% | Shade behind a title laid on the picture |
+| `--hero-title-color` | the text colour | That title's colour |
+
+A post's `cutoff`, `focus` and `fade` are set inline, so they win over these.
+
+```css
+/* velvet: cinematic heroes, title in the accent colour */
+.layout-velvet {
+  --hero-cutoff: 70vh;
+  --hero-title-color: var(--e-accent);
+}
+.layout-velvet .zine-hero img {
+  filter: saturate(0.8) contrast(1.1);
+}
+/* no footer images on the timeline, only on the post's own page */
+.timeline-list .zine-hero-bottom {
+  display: none;
+}
+```
+
+On an entry's own page with a footer image, the article gets `.is-permalink`, `aside.related` moves inside it (before the picture), and the timeline link is an `a.timeline-capsule` inside `.zine-hero-bottom > .zine-hero-overlay`. The capsule uses the `--shell-*` colours, like `.to-latest`.
+
+**A layout that changes the entry's padding** should set `--entry-pad-y` and `--entry-pad-x` instead of `padding`, so the pictures still reach the edges. A layout that widens `.entry-inner` should widen `.zine-hero-title-inner` to match, so an overlaid title lines up with the text.
 
 ## The events calendar
 

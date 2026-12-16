@@ -5,6 +5,7 @@ import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 import theme from '@zine/theme/theme.config.mjs';
 import type { ThemeConfig } from './types';
+import { heroSchema } from './hero';
 
 const t = theme as ThemeConfig;
 const layouts = t.layouts as [string, ...string[]];
@@ -76,7 +77,10 @@ export const collections = {
       summary: z.string().optional(),
       layout,
       theme: overrides,
-      cover: z.string().optional(),
+      // Social link preview image (`thumbnail:`). Shown nowhere on the page itself.
+      thumbnail: z.string().optional(),
+      hero: heroSchema('hero', true),
+      footerImage: heroSchema('footer-image', false),
       draft: z.boolean().default(false),
       event,
     }),
@@ -102,6 +106,9 @@ export const collections = {
       footer: z.boolean().default(true),
       layout: pageLayout,
       theme: overrides,
+      thumbnail: z.string().optional(),
+      hero: heroSchema('hero', true),
+      footerImage: heroSchema('footer-image', false),
     }),
   }),
 };

@@ -11,7 +11,10 @@
   background: var(--e-bg);
   color: var(--e-fg);
   font-family: var(--e-font);
-  padding: clamp(2.5rem, 8vw, 5rem) var(--gutter);
+  /* Layouts that change the entry's padding should set these, so hero and footer images still reach the edges. */
+  --entry-pad-y: clamp(2.5rem, 8vw, 5rem);
+  --entry-pad-x: var(--gutter);
+  padding: var(--entry-pad-y) var(--entry-pad-x);
   overflow-wrap: break-word;
   position: relative;
 }
@@ -196,4 +199,148 @@
 /* Pages with a layout (routes/page.astro) */
 .page-entry .entry-body h2 {
   margin-top: 2.25rem;
+}
+
+/* Hero (`hero:`) and footer (`footer-image:`) images: full width of the entry, or of the page in the shell look.
+   Themes tune them per layout with these variables (all optional):
+     --hero-cutoff       the most of the picture shown, e.g. 70vh (default: none, the whole picture)
+     --hero-ratio        a fixed shape instead, e.g. 21/9 (default: the picture's own)
+     --hero-focus        the part kept in view when cut, e.g. top, 50% 30% (default: center)
+     --hero-fade         how far the fade into the background reaches (default: 40%)
+     --hero-gap          space between the picture and the text (default: 2rem)
+     --hero-scrim        colour behind a title laid on the picture (default: the background, 85%)
+     --hero-title-color  that title's colour (default: the text colour)
+   A post's `cutoff`, `focus` and `fade` set the first four inline, so they win over the theme's.
+   Classes: .zine-hero.zine-hero-top / .zine-hero-bottom, .is-faded, .has-title > .zine-hero-title > .zine-hero-title-inner */
+.zine-hero {
+  position: relative;
+  margin: 0;
+  color: var(--hero-title-color, var(--e-fg, var(--shell-fg)));
+}
+.zine-hero img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: var(--hero-cutoff, none);
+  aspect-ratio: var(--hero-ratio, auto);
+  object-fit: cover;
+  object-position: var(--hero-focus, center);
+  margin: 0;
+}
+/* Fade where the picture meets the text: the picture turns transparent, so the background (and its texture) shows. */
+.zine-hero-top.is-faded img {
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - var(--hero-fade, 40%)), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - var(--hero-fade, 40%)), transparent);
+}
+.zine-hero-bottom.is-faded img {
+  -webkit-mask-image: linear-gradient(to top, #000 calc(100% - var(--hero-fade, 40%)), transparent);
+  mask-image: linear-gradient(to top, #000 calc(100% - var(--hero-fade, 40%)), transparent);
+}
+/* Inside an entry: reach past its padding to the edges */
+.entry.has-hero {
+  padding-top: 0;
+}
+.entry.has-footer-image {
+  padding-bottom: 0;
+}
+.entry > .zine-hero {
+  margin-inline: calc(-1 * var(--entry-pad-x, var(--gutter)));
+}
+.zine-hero-top {
+  margin-bottom: var(--hero-gap, 2rem);
+}
+.zine-hero-bottom {
+  margin-top: var(--hero-gap, 2rem);
+}
+/* The title on the picture, lined up with the text column, over a scrim of the background colour */
+.zine-hero.has-title::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    var(--hero-scrim, color-mix(in srgb, var(--e-bg, var(--shell-bg)) 85%, transparent)),
+    transparent 60%
+  );
+  pointer-events: none;
+}
+.zine-hero-title {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 1;
+  padding: 0 var(--entry-pad-x, var(--gutter)) 0.5rem;
+}
+.zine-hero-title-inner {
+  max-width: var(--measure);
+  margin: 0 auto;
+}
+.zine-hero-title .entry-title,
+.zine-hero-title .page-title {
+  margin-bottom: 0.5rem;
+}
+/* Shell-look pages: .page pads inside its column, so the title does too; the text follows the picture closely */
+.zine-hero.in-shell .zine-hero-title-inner {
+  padding-inline: var(--gutter);
+}
+.page.has-hero {
+  padding-top: 0;
+}
+.page.has-footer-image {
+  padding-bottom: 0;
+}
+
+/* An entry's own page with a footer image: the picture runs down to the site footer (filling a short page),
+   Related sits above it, and "See this in the timeline" is a capsule on it, centred. */
+main:has(> .entry.is-permalink.has-footer-image) {
+  display: flex;
+  flex-direction: column;
+}
+.entry.is-permalink.has-footer-image {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+.entry.is-permalink.has-footer-image > .entry-inner,
+.entry.is-permalink.has-footer-image > .related {
+  width: 100%;
+}
+.entry.is-permalink.has-footer-image > .zine-hero-bottom {
+  margin-top: auto;
+}
+.entry.is-permalink.has-footer-image > :nth-last-child(2) {
+  margin-bottom: var(--hero-gap, 2rem);
+}
+.entry > .related {
+  padding-inline: 0;
+  margin-top: 3rem;
+}
+.zine-hero-overlay {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  padding: 0 var(--gutter) 1.5rem;
+  pointer-events: none;
+}
+/* Same look as the timeline's "↑ Latest" button */
+.timeline-capsule {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.55rem 0.9rem;
+  border: 1px solid var(--shell-line);
+  border-radius: 99px;
+  background: var(--shell-bg);
+  color: var(--shell-fg);
+  font: 0.8rem/1 var(--shell-mono);
+  text-decoration: none;
+  box-shadow: 0 4px 18px #0003;
+  transition:
+    background-color 0.35s ease,
+    color 0.35s ease;
+}
+.timeline-capsule:hover {
+  border-color: var(--shell-accent);
 }

@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+### Hero and footer images
+
+- **New `hero:` frontmatter** for posts and pages: a full-width picture at the top. Options: `alt`, `overlay-title` (the title sits on the picture), `cutoff` (a length like `60vh`, or a ratio like `21/9`), `focus` (which part stays in view) and `fade` (fades into the background colour where it meets the text). See [Hero and footer images](docs/frontmatter.md#hero-and-footer-images).
+- **New `footer-image:`**, the same at the bottom (without `overlay-title`). Top and bottom pictures are independent.
+- **On a post's own page, a footer image runs down to the site footer.** The Related entries move above it, and "See this in the timeline" becomes a capsule centred on the picture, styled like the "↑ Latest" button.
+- **Themes tune them per layout** with `--hero-cutoff`, `--hero-ratio`, `--hero-focus`, `--hero-fade`, `--hero-gap`, `--hero-scrim` and `--hero-title-color`, and can style `.zine-hero`. See [Themes](docs/themes.md#hero-and-footer-images).
+- **Entry padding is now in variables**, `--entry-pad-y` and `--entry-pad-x`. Layouts that set `padding` on `.entry` should set these instead, so hero and footer images reach the edges.
+- **Pages can now set a link preview image** with `thumbnail:`.
+
+### `cover` is renamed `thumbnail`
+
+- **`cover` is now `thumbnail`** in posts, since it's only used for link previews. `cover` is still read, with a sync warning, until you rename it.
+- **`defaultCover` is now `defaultThumbnail`** in `src/zine.config.mjs`. `defaultCover` is still read.
+- **Upgrading:** rename `cover:` to `thumbnail:` in your notes (e.g. `grep -rl '^cover:' content/ | xargs sed -i '' 's/^cover:/thumbnail:/'` on macOS), and `defaultCover` to `defaultThumbnail` in `src/zine.config.mjs`. Custom pages that read `entry.data.cover` should read `entry.data.thumbnail`.
+
 ### Google Analytics, with a cookie consent banner
 
 - **New `googleAnalytics` setting** adds Google Analytics (GA4) with your measurement ID. See [Configuration](docs/configuration.md#google-analytics).

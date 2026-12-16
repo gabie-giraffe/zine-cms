@@ -1,10 +1,14 @@
 ---
 // One timeline entry. The entry's `layout` picks its visual world (styles/layouts.css);
 // its optional `theme` overrides colours and font for that entry only.
+// `hero:` and `footer-image:` add full-width pictures at the top and bottom (components/HeroImage.astro).
+// Slots (used by the entry's own page when it has a footer image): `after` goes between the text and the
+// footer image, `footer-overlay` sits on the footer image.
 import { render } from 'astro:content';
-import { isLive, zineTimeZone, publishedOnText, themeStyle, type Entry } from '../lib/entries';
-import LocalDate from './LocalDate.astro';
+import { themeStyle, type Entry } from '../lib/entries';
+import EntryHead from './EntryHead.astro';
 import EventMeta from './EventMeta.astro';
+import HeroImage from './HeroImage.astro';
 
 interface Props {
   entry: Entry;
@@ -17,23 +21,24 @@ const { entry, timelineBase = '/', lang = 'en', headingLevel = 2 } = Astro.props
 const { Content } = await render(entry);
 const d = entry.data;
 const vars = themeStyle(d.theme);
-const H = `h${headingLevel}`;
+const titleOnHero = Boolean(d.hero?.overlayTitle);
 ---
 
-<article id={entry.id} class={`entry layout-${d.layout}`} style={vars} data-slug={entry.id}>
+<article
+  id={entry.id}
+  class:list={['entry', `layout-${d.layout}`, { 'has-hero': d.hero, 'has-footer-image': d.footerImage, 'is-permalink': headingLevel === 1 }]}
+  style={vars}
+  data-slug={entry.id}
+>
+  {
+    d.hero && (
+      <HeroImage hero={d.hero} place="top" titled={titleOnHero} eager={headingLevel === 1}>
+        {titleOnHero && <EntryHead entry={entry} lang={lang} headingLevel={headingLevel} />}
+      </HeroImage>
+    )
+  }
   <div class="entry-inner">
-    <header class="entry-head">
-      <LocalDate date={d.publishedOn} lang={lang} />
-      <H class="entry-title"><a href={`/entry/${entry.id}/`}>{d.title}</a></H>
-      {d.draft && <span class="entry-draft">draft</span>}
-      {
-        !isLive(entry) && (
-          <span class="entry-scheduled" data-publishes={publishedOnText(entry)} data-tz={zineTimeZone()}>
-            scheduled
-          </span>
-        )
-      }
-    </header>
+    {!titleOnHero && <EntryHead entry={entry} lang={lang} headingLevel={headingLevel} />}
     {d.event && <EventMeta entry={entry} lang={lang} />}
     <div class="entry-body">
       <Content />
@@ -48,4 +53,12 @@ const H = `h${headingLevel}`;
       )
     }
   </div>
+  <slot name="after" />
+  {
+    d.footerImage && (
+      <HeroImage hero={d.footerImage} place="bottom" overlaid={Astro.slots.has('footer-overlay')}>
+        <slot name="footer-overlay" />
+      </HeroImage>
+    )
+  }
 </article>
