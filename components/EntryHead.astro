@@ -1,0 +1,27 @@
+---
+// An entry's date, title and draft/scheduled marks. In the entry's column, or on its hero picture.
+import { isLive, zineTimeZone, publishedOnText, type Entry } from '../lib/entries';
+import LocalDate from './LocalDate.astro';
+
+interface Props {
+  entry: Entry;
+  lang?: string;
+  headingLevel?: 1 | 2;
+}
+const { entry, lang = 'en', headingLevel = 2 } = Astro.props;
+const d = entry.data;
+const H = `h${headingLevel}`;
+---
+
+<header class="entry-head">
+  <LocalDate date={d.publishedOn} lang={lang} />
+  <H class="entry-title"><a href={`/entry/${entry.id}/`}>{d.title}</a></H>
+  {d.draft && <span class="entry-draft">draft</span>}
+  {
+    !isLive(entry) && (
+      <span class="entry-scheduled" data-publishes={publishedOnText(entry)} data-tz={zineTimeZone()}>
+        scheduled
+      </span>
+    )
+  }
+</header>

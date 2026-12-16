@@ -25,6 +25,9 @@ export interface SiteConfig {
   minAge?: number;
   /** Set false to ask search engines not to index the zine. */
   indexable?: boolean;
+  /** Social link preview image for posts and pages without their own `thumbnail`, e.g. '/og.png' from public/. */
+  defaultThumbnail?: string;
+  /** @deprecated Renamed `defaultThumbnail`; still read as a fallback. */
   defaultCover?: string;
   /** Short name for release bundles: `npm run release` → releases/<releaseName>-YYYY-MM-DDThhmm.zip */
   releaseName?: string;

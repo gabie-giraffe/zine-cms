@@ -1,0 +1,38 @@
+---
+// A full-width image at the top (`hero:`) or bottom (`footer-image:`) of a post or page.
+// The slot, if any, is laid over the picture: the title on a hero (`overlay-title: true`, with `titled`),
+// or e.g. the "See this in the timeline" link on a footer image (with `overlaid`).
+// Styled in styles/entry.css; themes adjust it with the --hero-* variables.
+import type { HeroImage } from '../lib/hero';
+
+interface Props {
+  hero: HeroImage;
+  place: 'top' | 'bottom';
+  titled?: boolean;
+  overlaid?: boolean;
+  eager?: boolean;
+  /** On a page in the shell look (outside an entry): lines the title up with `.page`'s text */
+  shell?: boolean;
+}
+const { hero, place, titled = false, overlaid = false, eager = false, shell = false } = Astro.props;
+---
+
+<div class:list={['zine-hero', `zine-hero-${place}`, { 'is-faded': hero.fade, 'has-title': titled, 'in-shell': shell }]} style={hero.style}>
+  <img src={hero.image} alt={hero.alt} loading={eager ? 'eager' : 'lazy'} decoding="async" fetchpriority={eager ? 'high' : undefined} />
+  {
+    titled && (
+      <div class="zine-hero-title">
+        <div class="zine-hero-title-inner">
+          <slot />
+        </div>
+      </div>
+    )
+  }
+  {
+    overlaid && (
+      <div class="zine-hero-overlay">
+        <slot />
+      </div>
+    )
+  }
+</div>

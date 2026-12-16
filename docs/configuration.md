@@ -19,7 +19,7 @@ export default {
   adult: false,
   minAge: 18,
   indexable: true,
-  defaultCover: undefined,
+  defaultThumbnail: undefined,
   forbidTags: ['private'],
   timeZone: 'UTC',
   events: undefined,
@@ -40,7 +40,7 @@ export default {
 | `adult` | | `false` | `true` shows an age confirmation before the zine (remembered per browser) and adds adult rating meta |
 | `minAge` | | `18` | The age the gate asks visitors to confirm, e.g. `19` where that's the age of majority. Raising it asks returning visitors again |
 | `indexable` | | `true` | `false` asks search engines not to index the zine, and skips `/sitemap.xml` (see [Sitemap and robots.txt](pages-and-routes.md#sitemap-and-robotstxt)) |
-| `defaultCover` | | none | Social preview image for pages without their own `cover`, e.g. `'/og.png'` from `public/` |
+| `defaultThumbnail` | | none | Social preview image for posts and pages without their own `thumbnail`, e.g. `'/og.png'` from `public/` |
 | `releaseName` | | none | Short name used by `npm run release`, e.g. `'gso'` → `releases/gso-2026-12-09T0801.zip` |
 | `forbidTags` | | `[]` | If any note in `content/` carries one of these tags, the sync stops and publishes nothing |
 | `timeZone` | | `'UTC'` | The zine's IANA time zone, e.g. `'America/Vancouver'`. A scheduled post joins the timeline at its date and time there. Visitors see dates and times converted to their own time zone. An event held elsewhere can name its own with `event.timeZone`. See [wall-clock time](frontmatter.md#wall-clock-time) |

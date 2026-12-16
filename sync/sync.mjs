@@ -23,9 +23,9 @@ import path from 'node:path';
 import YAML from 'yaml';
 
 const SECTIONS = [
-  { dir: 'Posts', out: 'entries', url: (s) => `/entry/${s}/`, keys: ['title', 'updated', 'tags', 'summary', 'layout', 'theme', 'cover', 'draft', 'event'] },
+  { dir: 'Posts', out: 'entries', url: (s) => `/entry/${s}/`, keys: ['title', 'updated', 'tags', 'summary', 'layout', 'theme', 'thumbnail', 'hero', 'footer-image', 'draft', 'event'] },
   { dir: 'Gallery', out: 'gallery', url: (s) => `/gallery/#${s}`, keys: ['title', 'image', 'alt', 'medium', 'description', 'tags'] },
-  { dir: 'Pages', out: 'pages', url: (s) => `/${s}/`, keys: ['title', 'description', 'order', 'footer', 'layout', 'theme'] },
+  { dir: 'Pages', out: 'pages', url: (s) => `/${s}/`, keys: ['title', 'description', 'order', 'footer', 'layout', 'theme', 'thumbnail', 'hero', 'footer-image'] },
 ];
 const IMG = /\.(png|jpe?g|gif|webp|avif|svg)$/i;
 const AUD = /\.(mp3|m4a|ogg|wav|flac)$/i;
@@ -97,6 +97,11 @@ export function runSync({ root, contentDir = 'content', forbidTags = [], maxMedi
       const slug = slugify(slugSource);
       // When the post goes live: `published-on, else the file name's timestamp.
       const publishedOn = data['published-on'] ?? stamp?.created;
+      // `cover` was renamed `thumbnail` (v1.3): still read, with a warning, so link previews don't vanish.
+      if (data.cover !== undefined && data.thumbnail === undefined && sec.dir !== 'Gallery') {
+        data.thumbnail = data.cover;
+        warn(`${rel(file)}: \`cover\` is now called \`thumbnail\`; rename it (read as \`thumbnail\` for now)`);
+      }
       const tags = normTags(data.tags);
       const bad = tags.filter((t) => FORBID.includes(t));
       if (bad.length) throw new Error(`${rel(file)} is tagged ${bad.map((t) => '#' + t).join(', ')}, which this zine forbids. Nothing was synced.`);
@@ -181,6 +186,10 @@ export function runSync({ root, contentDir = 'content', forbidTags = [], maxMedi
     for (const k of n.sec.keys) {
       if (n.data[k] === undefined || n.data[k] === null || n.data[k] === '') continue;
       fm[k] = resolveFmMedia(ctx, n.data[k]);
+    }
+    if (fm['footer-image'] !== undefined) {
+      fm.footerImage = fm['footer-image'];
+      delete fm['footer-image'];
     }
     fm.title = n.title;
     if (n.publishedOn && n.sec.dir !== 'Pages') fm.publishedOn = n.publishedOn;

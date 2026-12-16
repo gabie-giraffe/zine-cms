@@ -209,7 +209,8 @@ main {
   margin: 0 auto;
   padding: 2.5rem var(--gutter);
 }
-.page h1 {
+.page h1,
+.page-title {
   font-family: var(--shell-display);
   font-size: clamp(1.8rem, 5vw, 2.6rem);
   line-height: 1.1;

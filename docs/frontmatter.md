@@ -22,7 +22,9 @@ Only the fields below are used. Any other field (e.g. Obsidian's `related`, `ing
 | `summary` | text | first ~180 characters of the body | Description for social link previews, RSS, related-entry cards and search |
 | `layout` | text | the theme's `defaultLayout` | The entry's visual style. Must be one of the theme's `layouts`, or the build fails |
 | `theme` | object | none | Per-entry overrides: `background`, `text`, `accent`, `font`. Only the keys the theme allows (its `overrides`); others fail the build |
-| `cover` | image | the zine's `defaultCover` | Image for social link previews. `"[[photo.jpg]]"` or a path in `content/` |
+| `thumbnail` | image | the zine's `defaultThumbnail` | Image for social link previews. It isn't shown on the page. `"[[photo.jpg]]"` or a path in `content/` |
+| `hero` | image or object | none | A full-width picture at the top, optionally with the title on it. See [Hero and footer images](#hero-and-footer-images) |
+| `footer-image` | image or object | none | A full-width picture at the bottom. See [Hero and footer images](#hero-and-footer-images) |
 | `slug` | text | made from the title | Fixes the address: `slug: kiln-day` → `/entry/kiln-day/` |
 | `draft` | true/false | `false` | `true` shows the entry in `npm run dev` only |
 | `publish` | true/false | `true` | `false` keeps the note out of the site entirely |
@@ -40,7 +42,12 @@ summary: Three cracked, two came out better than anything I've made.
 layout: riso
 theme:
   accent: "#ffb000"
-cover: "[[kiln photo.jpg]]"
+thumbnail: "[[kiln photo.jpg]]"
+hero:
+  image: "[[kiln at dawn.jpg]]"
+  overlay-title: true
+  cutoff: 60vh
+  fade: true
 ---
 ```
 
@@ -68,6 +75,9 @@ cover: "[[kiln photo.jpg]]"
 | `footer` | true/false | `true` | `false` keeps the page out of the footer (it's still reachable at its address) |
 | `layout` | text | none (the shell look) | Renders the page in one of the theme's layouts, like a post. Must be one of the theme's `layouts`, or the build fails. The header and footer take the page's look |
 | `theme` | object | none | Per-page overrides: `background`, `text`, `accent`, `font`, limited to the theme's `overrides`. A page with `theme:` but no `layout:` uses the theme's default layout |
+| `thumbnail` | image | the zine's `defaultThumbnail` | Image for social link previews. It isn't shown on the page. `"[[photo.jpg]]"` or a path in `content/` |
+| `hero` | image or object | none | A full-width picture at the top, optionally with the title on it. See [Hero and footer images](#hero-and-footer-images) |
+| `footer-image` | image or object | none | A full-width picture at the bottom. See [Hero and footer images](#hero-and-footer-images) |
 | `slug` | text | file name without timestamp | Fixes the address: `about.md` → `/about/` |
 | `publish` | true/false | `true` | `false` hides the page |
 
@@ -82,6 +92,48 @@ theme:
   accent: "#ffb000"
 ---
 ```
+
+## Hero and footer images
+
+`hero:` puts a full-width picture at the top of a post or page, and `footer-image:` one at the bottom. They're separate, so the top and bottom can use different pictures. Both work on the timeline, on a post's own page, and on pages with or without a `layout:`.
+
+The short form is just the image:
+
+```yaml
+hero: "[[kiln at dawn.jpg]]"
+footer-image: "[[shelf of pots.jpg]]"
+```
+
+The long form adds options:
+
+```yaml
+hero:
+  image: "[[kiln at dawn.jpg]]"
+  alt: The kiln's door open at sunrise
+  overlay-title: true
+  cutoff: 60vh
+  focus: bottom
+  fade: true
+footer-image:
+  image: "[[shelf of pots.jpg]]"
+  cutoff: 21/9
+  fade: 50%
+```
+
+| Option | Default | What it does |
+|---|---|---|
+| `image` | (required) | `"[[photo.jpg]]"` or a path in `content/` |
+| `alt` | empty | Description for screen readers. Leave it out for a decorative picture |
+| `overlay-title` | `false` | `hero` only. `true` puts the post's date and title (or the page's title) on the picture, over a soft shade of the background colour, instead of under it |
+| `cutoff` | the whole picture | Where the picture is cut off. A length is the most of it shown: `60vh` (60% of the screen's height), `420px`, `30rem`. A ratio gives it a fixed shape: `21/9`, `3/1` |
+| `focus` | `center` | Which part stays in view when it's cut off: `top`, `center`, `bottom`, `left`, `right`, or percentages like `"50% 30%"` |
+| `fade` | `false` | `true` fades the picture into the post's background colour where it meets the text (the bottom of a hero, the top of a footer image). A length sets how far the fade reaches: `fade: 60%`, `fade: 8rem`. Default reach: 40% of the picture |
+
+On a post's own page, the footer image runs down to the site footer: the Related entries sit above it, and "See this in the timeline" is a capsule on the picture. On a short post, the picture stays at the bottom of the screen with space above it.
+
+The theme can change how these look for each layout, e.g. always cut heroes off at 70% of the screen in one layout (see [Themes](themes.md#hero-and-footer-images)). A post's own `cutoff`, `focus` and `fade` win over the theme's.
+
+Unknown options, like a misspelt `cuttoff`, stop the build with a message naming the field.
 
 ## Dates and times
 

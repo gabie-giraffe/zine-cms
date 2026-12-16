@@ -187,8 +187,10 @@ Run these from the zine folder. Both use `sharp`, which Astro installs, so run `
 # Re-save a photo without its metadata (GPS location, camera), upright, at most 2000px wide
 node core/scripts/clean-image.mjs ~/Pictures/IMG_1234.jpg "content/Attachments/2026/12/kiln.jpg"
 
-# Render an SVG (e.g. a drawn cover) to PNG, 1200px wide by default
-node core/scripts/svg-to-png.mjs "content/Attachments/2026/12/cover.svg" "content/Attachments/2026/12/cover.png"
+# Render an SVG (e.g. a drawn thumbnail) to PNG, 1200px wide by default
+node core/scripts/svg-to-png.mjs "content/Attachments/2026/12/thumbnail.svg" "content/Attachments/2026/12/thumbnail.png"
 ```
 
-A good `cover` image is 1200 × 630 (1.91 : 1): that's what social sites show in link previews.
+A good `thumbnail` image is 1200 × 630 (1.91 : 1): that's what social sites show in link previews.
+
+For pictures readers see at the top or bottom of a post, use `hero:` and `footer-image:` (see [Hero and footer images](frontmatter.md#hero-and-footer-images)). Around 2000px wide keeps them sharp across a wide screen; `clean-image.mjs` above resizes to that.

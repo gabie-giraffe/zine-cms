@@ -17,8 +17,28 @@ const onTimeline = isLive(entry); // scheduled entries also stay out of /sitemap
 const base = site.timelineBase ?? '/';
 ---
 
-<ZineLayout title={entry.data.title} description={excerpt(entry)} image={entry.data.cover} type="article" sitemap={onTimeline}>
-  <Entry entry={entry} timelineBase={base} lang={site.lang} headingLevel={1} />
-  <Related items={related(entry, live)} lang={site.lang} />
-  {onTimeline && <p class="timeline-status"><a href={`${base}#${entry.id}`}>See this in the timeline →</a></p>}
+<ZineLayout title={entry.data.title} description={excerpt(entry)} image={entry.data.thumbnail} type="article" sitemap={onTimeline}>
+  {
+    entry.data.footerImage ? (
+      // The footer image runs to the bottom of the page: Related goes above it, the timeline link on it.
+      <Entry entry={entry} timelineBase={base} lang={site.lang} headingLevel={1}>
+        <Related slot="after" items={related(entry, live)} lang={site.lang} />
+        {onTimeline && (
+          <a slot="footer-overlay" class="timeline-capsule" href={`${base}#${entry.id}`}>
+            See this in the timeline →
+          </a>
+        )}
+      </Entry>
+    ) : (
+      <Fragment>
+        <Entry entry={entry} timelineBase={base} lang={site.lang} headingLevel={1} />
+        <Related items={related(entry, live)} lang={site.lang} />
+        {onTimeline && (
+          <p class="timeline-status">
+            <a href={`${base}#${entry.id}`}>See this in the timeline →</a>
+          </p>
+        )}
+      </Fragment>
+    )
+  }
 </ZineLayout>
