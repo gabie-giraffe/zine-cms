@@ -82,6 +82,9 @@ export const collections = {
       hero: heroSchema('hero', true),
       footerImage: heroSchema('footer-image', false),
       draft: z.boolean().default(false),
+      // `noindex: true` asks search engines to skip the entry's page and leaves it out of /sitemap.xml.
+      // It stays on the timeline, RSS and related lists.
+      noindex: z.boolean().default(false),
       event,
     }),
   }),

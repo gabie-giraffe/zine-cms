@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### `noindex` for posts
+
+- **New `noindex: true` frontmatter** for posts: the entry page gets `<meta name="robots" content="noindex, nofollow">` and is left out of `/sitemap.xml`. The post stays on the timeline, in RSS, the index and related entries. See [Frontmatter](docs/frontmatter.md#posts-contentposts).
+
 ### Hero and footer images
 
 - **New `hero:` frontmatter** for posts and pages: a full-width picture at the top. Options: `alt`, `overlay-title` (the title sits on the picture), `cutoff` (a length like `60vh`, or a ratio like `21/9`), `focus` (which part stays in view) and `fade` (fades into the background colour where it meets the text). See [Hero and footer images](docs/frontmatter.md#hero-and-footer-images).

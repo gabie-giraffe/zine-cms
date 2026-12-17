@@ -17,7 +17,7 @@ const onTimeline = isLive(entry); // scheduled entries also stay out of /sitemap
 const base = site.timelineBase ?? '/';
 ---
 
-<ZineLayout title={entry.data.title} description={excerpt(entry)} image={entry.data.thumbnail} type="article" sitemap={onTimeline}>
+<ZineLayout title={entry.data.title} description={excerpt(entry)} image={entry.data.thumbnail} type="article" sitemap={onTimeline} noindex={entry.data.noindex}>
   {
     entry.data.footerImage ? (
       // The footer image runs to the bottom of the page: Related goes above it, the timeline link on it.

@@ -28,6 +28,7 @@ Only the fields below are used. Any other field (e.g. Obsidian's `related`, `ing
 | `slug` | text | made from the title | Fixes the address: `slug: kiln-day` → `/entry/kiln-day/` |
 | `draft` | true/false | `false` | `true` shows the entry in `npm run dev` only |
 | `publish` | true/false | `true` | `false` keeps the note out of the site entirely |
+| `noindex` | true/false | `false` | `true` asks search engines not to index the entry's page and leaves it out of `/sitemap.xml`. It still shows on the timeline, RSS, the index and related entries |
 | `aliases` | list | none | Extra names that `[[links]]` can use to point at this entry |
 | `event` | object | none | Makes the post an event: `start`, optional `end` and `where`. See [Events and the calendar](events.md) |
 

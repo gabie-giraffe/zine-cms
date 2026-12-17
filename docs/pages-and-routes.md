@@ -26,6 +26,7 @@ Every zine gets a sitemap with no setup. At the end of `npm run build`, zine-cms
 **What it lists:** every built page, including your own pages in `src/pages/`, except:
 
 - the error pages (`404`, `500`)
+- posts with `noindex: true` in their frontmatter
 - pages with `noindex` (the `noindex` prop on `ZineLayout`, or any `<meta name="robots">` containing `noindex`), which includes the timeline's `/fragment/…` pages
 - pages with `sitemap={false}` on `ZineLayout`
 - scheduled entries: a post whose `published-on` is still to come stays out until the first build after that date
