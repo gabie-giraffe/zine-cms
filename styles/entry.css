@@ -279,6 +279,9 @@
   margin-bottom: 0.5rem;
 }
 /* Shell-look pages: .page pads inside its column, so the title does too; the text follows the picture closely */
+.zine-hero.in-shell .zine-hero-title {
+  padding-inline: 0;
+}
 .zine-hero.in-shell .zine-hero-title-inner {
   padding-inline: var(--gutter);
 }
