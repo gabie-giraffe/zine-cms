@@ -26,7 +26,7 @@ Every zine gets a sitemap with no setup. At the end of `npm run build`, zine-cms
 **What it lists:** every built page, including your own pages in `src/pages/`, except:
 
 - the error pages (`404`, `500`)
-- posts with `noindex: true` in their frontmatter
+- posts with `noindex: true` in their frontmatter, and posts and pages with `unlisted: true`
 - pages with `noindex` (the `noindex` prop on `ZineLayout`, or any `<meta name="robots">` containing `noindex`), which includes the timeline's `/fragment/…` pages
 - pages with `sitemap={false}` on `ZineLayout`
 - scheduled entries: a post whose `published-on` is still to come stays out until the first build after that date
@@ -103,7 +103,7 @@ import LocalDate from 'zine-cms/components/LocalDate.astro';
 import { getEntries, excerpt, related, allTags } from 'zine-cms/lib/entries';
 import site from '../zine.config.mjs';
 
-const entries = await getEntries(); // entries on the timeline, newest first (drafts too in dev)
+const entries = await getEntries(); // entries on the timeline, newest first (drafts too in dev, never unlisted ones)
 const latest = entries.slice(0, 3);
 ---
 
@@ -120,8 +120,9 @@ const latest = entries.slice(0, 3);
 
 | Helper | Returns |
 |---|---|
-| `getEntries()` | Entries on the timeline (publish date reached when the site was built), newest first |
-| `getAllEntries()` | Every entry, scheduled ones included, newest first |
+| `getEntries()` | Entries on the timeline (publish date reached when the site was built, not unlisted), newest first |
+| `getListedEntries()` | Every entry except unlisted ones, scheduled ones included, newest first. Use it to list entries |
+| `getAllEntries()` | Every entry, scheduled and unlisted ones included, newest first. Use it only to make a page per entry |
 | `isLive(entry)` | Whether the entry's publish date has arrived (as of the build) |
 | `excerpt(entry, n)` | The entry's `summary`, or its first `n` characters |
 | `formatDate(date, lang)` | e.g. "December 7, 2026", as written (in the zine's time zone). For dates on pages, prefer `LocalDate`, which visitors see in their own time zone |

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### `unlisted` for posts and pages
+
+- **New `unlisted: true` frontmatter** for posts and pages. An unlisted post is left off the timeline, the index, RSS, related entries, the calendar and `/events.ics`; an unlisted page is left out of the footer. Both are left out of `/sitemap.xml` and get `noindex, nofollow`. The page itself is still built, so only a direct link or a `[[wikilink]]` reaches it. See [Frontmatter](docs/frontmatter.md).
+- **New `getListedEntries()`** in `zine-cms/lib/entries`: every entry except unlisted ones. `getEntries()` now leaves unlisted entries out too. Custom pages that list entries with `getAllEntries()` should switch to `getListedEntries()`.
+
 ### `noindex` for posts
 
 - **New `noindex: true` frontmatter** for posts: the entry page gets `<meta name="robots" content="noindex, nofollow">` and is left out of `/sitemap.xml`. The post stays on the timeline, in RSS, the index and related entries. See [Frontmatter](docs/frontmatter.md#posts-contentposts).

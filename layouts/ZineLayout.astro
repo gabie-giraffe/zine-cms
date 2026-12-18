@@ -7,7 +7,7 @@ import '@zine/theme/theme.css';
 import site from '@zine/site/zine.config.mjs';
 
 const pages = (await getCollection('pages'))
-  .filter((p) => p.data.footer)
+  .filter((p) => p.data.footer && !p.data.unlisted)
   .sort((a, b) => a.data.order - b.data.order);
 ---
 

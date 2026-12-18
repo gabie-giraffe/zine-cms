@@ -39,8 +39,8 @@ export function isLive(e: Entry, now = wallNow(zineTimeZone())) {
 }
 
 /**
- * Every entry, including scheduled ones (publish date still to come), newest first.
- * Use for pages that must exist for every post: entry pages, the index, the calendar.
+ * Every entry, including scheduled and unlisted ones, newest first.
+ * Use for pages that must exist for every post: entry pages. To list entries, use getListedEntries().
  * Drafts are included only in `astro dev`.
  */
 export async function getAllEntries(): Promise<Entry[]> {
@@ -48,10 +48,23 @@ export async function getAllEntries(): Promise<Entry[]> {
   return all.sort((a: Entry, b: Entry) => b.data.publishedOn.getTime() - a.data.publishedOn.getTime());
 }
 
-/** Live entries (publish date reached when the site is built), newest first: the timeline, RSS, related entries. */
+/** Is the entry `unlisted: true`? It gets its page, but is listed nowhere. */
+export function isUnlisted(e: Entry) {
+  return e.data.unlisted;
+}
+
+/**
+ * Every entry except unlisted ones, scheduled ones included, newest first.
+ * Use for anything that lists entries: the index, the timeline's data, the calendar.
+ */
+export async function getListedEntries(): Promise<Entry[]> {
+  return (await getAllEntries()).filter((e) => !isUnlisted(e));
+}
+
+/** Live, listed entries (publish date reached when the site is built), newest first: the timeline, RSS, related entries. */
 export async function getEntries(): Promise<Entry[]> {
   const now = wallNow(zineTimeZone());
-  return (await getAllEntries()).filter((e) => isLive(e, now));
+  return (await getListedEntries()).filter((e) => isLive(e, now));
 }
 
 export function isoDay(d: Date) {

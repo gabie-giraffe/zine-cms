@@ -8,7 +8,7 @@
 //
 // Dates and times are wall-clock values in the zine's `timeZone`, or the event's own `timeZone`. Visitors see
 // them converted to their own time zone (lib/localize.ts). See docs/frontmatter.md#wall-clock-time.
-import { excerpt, getAllEntries, zineTimeZone, type Entry } from './entries';
+import { excerpt, getListedEntries, zineTimeZone, type Entry } from './entries';
 import { zonedToUtc, zoneLabel } from './clock';
 import type { EventsConfig } from './types';
 
@@ -62,9 +62,9 @@ export function zoneNote(ev: ZineEvent) {
   return ev.start ? `(${zoneLabel(ev.timeZone)} time)` : '';
 }
 
-/** Every entry with an event, soonest first. Includes scheduled posts (publish date still to come). */
+/** Every listed entry with an event, soonest first. Includes scheduled posts (publish date still to come), not unlisted ones. */
 export async function getEvents(cfg: EventsConfig = {}): Promise<ZineEvent[]> {
-  return (await getAllEntries())
+  return (await getListedEntries())
     .filter(hasEvent)
     .map((e) => toEvent(e, cfg))
     .sort((a, b) => (a.day + (a.start ?? '')).localeCompare(b.day + (b.start ?? '')));

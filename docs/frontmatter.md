@@ -29,6 +29,7 @@ Only the fields below are used. Any other field (e.g. Obsidian's `related`, `ing
 | `draft` | true/false | `false` | `true` shows the entry in `npm run dev` only |
 | `publish` | true/false | `true` | `false` keeps the note out of the site entirely |
 | `noindex` | true/false | `false` | `true` asks search engines not to index the entry's page and leaves it out of `/sitemap.xml`. It still shows on the timeline, RSS, the index and related entries |
+| `unlisted` | true/false | `false` | `true` hides the post everywhere: off the timeline, the index, RSS, related entries, the calendar and `/sitemap.xml`, and search engines are asked to skip it. Its page still exists, so a direct link or a `[[wikilink]]` reaches it |
 | `aliases` | list | none | Extra names that `[[links]]` can use to point at this entry |
 | `event` | object | none | Makes the post an event: `start`, optional `end` and `where`. See [Events and the calendar](events.md) |
 
@@ -74,6 +75,7 @@ hero:
 | `description` | text | the zine's tagline | Description for search engines and link previews |
 | `order` | number | `100` | Position in the footer links (lowest first) |
 | `footer` | true/false | `true` | `false` keeps the page out of the footer (it's still reachable at its address) |
+| `unlisted` | true/false | `false` | `true` keeps the page out of the footer and `/sitemap.xml`, and asks search engines to skip it. A direct link or a `[[wikilink]]` still reaches it |
 | `layout` | text | none (the shell look) | Renders the page in one of the theme's layouts, like a post. Must be one of the theme's `layouts`, or the build fails. The header and footer take the page's look |
 | `theme` | object | none | Per-page overrides: `background`, `text`, `accent`, `font`, limited to the theme's `overrides`. A page with `theme:` but no `layout:` uses the theme's default layout |
 | `thumbnail` | image | the zine's `defaultThumbnail` | Image for social link previews. It isn't shown on the page. `"[[photo.jpg]]"` or a path in `content/` |

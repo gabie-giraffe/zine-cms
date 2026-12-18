@@ -85,6 +85,9 @@ export const collections = {
       // `noindex: true` asks search engines to skip the entry's page and leaves it out of /sitemap.xml.
       // It stays on the timeline, RSS and related lists.
       noindex: z.boolean().default(false),
+      // `unlisted: true` goes further: also off the timeline, index, RSS, related lists and calendar.
+      // Only a direct link or a [[wikilink]] reaches it.
+      unlisted: z.boolean().default(false),
       event,
     }),
   }),
@@ -112,6 +115,8 @@ export const collections = {
       thumbnail: z.string().optional(),
       hero: heroSchema('hero', true),
       footerImage: heroSchema('footer-image', false),
+      // `unlisted: true`: out of the footer and the sitemap, and search engines are asked to skip it.
+      unlisted: z.boolean().default(false),
     }),
   }),
 };

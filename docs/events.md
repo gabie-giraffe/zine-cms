@@ -35,6 +35,7 @@ Shorthand for a date only: `event: 2027-01-14`.
 - The post's own date (`published-on`) is when you announce the event, so it keeps its place in the timeline. The calendar uses `event.start`. A post scheduled for later still shows on the calendar (and in `/events.ics`) right away; it joins the timeline on its `published-on` date.
 - If the sync can't read an `event:`, it warns and publishes the post without it.
 - Drafts (`draft: true`) appear on the calendar in `npm run dev` only, like everywhere else.
+- Unlisted posts (`unlisted: true`) never appear on the calendar or in `/events.ics`.
 
 ## Turn on the calendar
 

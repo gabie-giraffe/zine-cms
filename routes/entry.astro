@@ -3,21 +3,22 @@
 import ZineLayout from '../layouts/ZineLayout.astro';
 import Entry from '../components/Entry.astro';
 import Related from '../components/Related.astro';
-import { excerpt, getAllEntries, isLive, related } from '../lib/entries';
+import { excerpt, getAllEntries, isLive, isUnlisted, related } from '../lib/entries';
 import site from '@zine/site/zine.config.mjs';
 
-// Every entry gets its page, scheduled ones too (reachable by direct link, the index and the calendar).
+// Every entry gets its page, scheduled and unlisted ones too (reachable by direct link; scheduled ones also by the index and the calendar).
 export async function getStaticPaths() {
   const all = await getAllEntries();
-  const live = all.filter((e) => isLive(e));
+  const live = all.filter((e) => isLive(e) && !isUnlisted(e));
   return all.map((entry) => ({ params: { slug: entry.id }, props: { entry, live } }));
 }
 const { entry, live } = Astro.props;
-const onTimeline = isLive(entry); // scheduled entries also stay out of /sitemap.xml until a build after their date
+const unlisted = isUnlisted(entry);
+const onTimeline = isLive(entry) && !unlisted; // scheduled entries also stay out of /sitemap.xml until a build after their date
 const base = site.timelineBase ?? '/';
 ---
 
-<ZineLayout title={entry.data.title} description={excerpt(entry)} image={entry.data.thumbnail} type="article" sitemap={onTimeline} noindex={entry.data.noindex}>
+<ZineLayout title={entry.data.title} description={excerpt(entry)} image={entry.data.thumbnail} type="article" sitemap={onTimeline} noindex={entry.data.noindex || unlisted}>
   {
     entry.data.footerImage ? (
       // The footer image runs to the bottom of the page: Related goes above it, the timeline link on it.

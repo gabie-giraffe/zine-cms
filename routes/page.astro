@@ -19,7 +19,7 @@ const { hero, footerImage } = page.data;
 const titleOnHero = Boolean(hero?.overlayTitle);
 ---
 
-<ZineLayout title={page.data.title} description={page.data.description} image={page.data.thumbnail}>
+<ZineLayout title={page.data.title} description={page.data.description} image={page.data.thumbnail} noindex={page.data.unlisted}>
   {
     layout ? (
       <article

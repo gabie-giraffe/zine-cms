@@ -23,9 +23,9 @@ import path from 'node:path';
 import YAML from 'yaml';
 
 const SECTIONS = [
-  { dir: 'Posts', out: 'entries', url: (s) => `/entry/${s}/`, keys: ['title', 'updated', 'tags', 'summary', 'layout', 'theme', 'thumbnail', 'hero', 'footer-image', 'draft', 'noindex', 'event'] },
+  { dir: 'Posts', out: 'entries', url: (s) => `/entry/${s}/`, keys: ['title', 'updated', 'tags', 'summary', 'layout', 'theme', 'thumbnail', 'hero', 'footer-image', 'draft', 'noindex', 'unlisted', 'event'] },
   { dir: 'Gallery', out: 'gallery', url: (s) => `/gallery/#${s}`, keys: ['title', 'image', 'alt', 'medium', 'description', 'tags'] },
-  { dir: 'Pages', out: 'pages', url: (s) => `/${s}/`, keys: ['title', 'description', 'order', 'footer', 'layout', 'theme', 'thumbnail', 'hero', 'footer-image'] },
+  { dir: 'Pages', out: 'pages', url: (s) => `/${s}/`, keys: ['title', 'description', 'order', 'footer', 'layout', 'theme', 'thumbnail', 'hero', 'footer-image', 'unlisted'] },
 ];
 const IMG = /\.(png|jpe?g|gif|webp|avif|svg)$/i;
 const AUD = /\.(mp3|m4a|ogg|wav|flac)$/i;

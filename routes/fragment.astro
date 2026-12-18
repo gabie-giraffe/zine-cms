@@ -1,12 +1,12 @@
 ---
 // Bare entry HTML that the timeline fetches while you scroll. Not meant to be visited.
 import Entry from '../components/Entry.astro';
-import { getAllEntries } from '../lib/entries';
+import { getListedEntries } from '../lib/entries';
 import site from '@zine/site/zine.config.mjs';
 
 export async function getStaticPaths() {
-  // All entries: a scheduled post whose date arrives after the build is fetched from here by the timeline.
-  return (await getAllEntries()).map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+  // All listed entries: a scheduled post whose date arrives after the build is fetched from here by the timeline.
+  return (await getListedEntries()).map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
 }
 const { entry } = Astro.props;
 ---
