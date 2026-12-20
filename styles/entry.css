@@ -26,6 +26,8 @@
   margin: 0 auto;
 }
 .entry-head time {
+  /* Own line, so a title styled inline-block (e.g. a sticky-note label) can't sit beside it. */
+  display: block;
   font-family: var(--shell-mono);
   font-size: 0.8rem;
   letter-spacing: 0.04em;
