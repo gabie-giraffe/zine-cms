@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v1.3.0 (2026-12-30)
 
 ### `unlisted` for posts and pages
 
